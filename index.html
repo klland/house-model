@@ -165,12 +165,8 @@ canvas.moving{cursor:move}
 .catalog-table tbody th{font-weight:550}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
-@media(max-width:420px){
-    .bar{flex-wrap:wrap}
-    .toolbar-actions{flex-basis:100%;justify-content:flex-end}
-}
 </style>
-    <meta name="model-revision" content="73f5cb416ceed6e9">
+    <meta name="model-revision" content="ee762c137669d252">
 </head>
 <body>
 <header class="shell-header">
@@ -194,14 +190,12 @@ canvas.moving{cursor:move}
             </select>
             </label>
             <div class="toolbar-actions">
-                <button type="button" id="entry-walk" aria-pressed="false">外廳漫遊</button>
                 <button type="button" id="fullscreen" aria-controls="viewer">全螢幕</button>
                 <button type="button" id="tools-toggle" aria-controls="tools" aria-expanded="false">工具</button>
             </div>
         </div>
         <div id="view-actions" hidden>
             <button type="button" id="exterior" aria-pressed="true">外觀 3D</button>
-            <button type="button" id="walk-entry" aria-pressed="false">外廳漫遊</button>
             <button type="button" id="walk" aria-pressed="false">一樓走動</button>
             <button type="button" id="walk-upstairs" aria-pressed="false">二樓走動</button>
             <button type="button" id="walk-study-bedroom" aria-pressed="false">書房旁房間</button>
@@ -3072,7 +3066,7 @@ function buildSecondFloor(data){
         box(beforeDivider,sideEnd,doorJambEnd,0,dividerEnd,4.80,beamSill,entryPaint);
         data.layers.livingEntryBeam=[];
         box("livingEntryBeam",sideEnd,-.03,beamSill,dividerEnd+.09,4.835,entryCeiling,entryPaint);
-        // All interior cladding ends at the outer-hall face of the divider.
+        // End the cladding at the outer-hall face without wrapping the beam into the living room.
         const tileDepth=.004, frontBeamInside=-.264;
         box("livingEntryTiles",sideEnd-tileDepth,-.03,beamSill,sideEnd,4.835,entryCeiling,hallTile);
         data.layers.entryTileBands=[];
@@ -3353,24 +3347,6 @@ function shortenWestEnd(model,upper){
     return {groundX,frontTrim};
 }
 
-function entryLightmapLayout(model){
-    const hall=model.designDimensions.measuredEntry;
-    const west=model.designDimensions.outerHallWall.westInteriorX;
-    const [,north,ceiling,,south]=model.layers.roof.find(b=>b[0]===west&&b[2]===hall.ceilingHeight);
-    const east=hall.livingWallEnd;
-    const cabinet=Math.max(...model.layers.northCab.map(b=>b[4]));
-    const cabinetDoors=model.layers.northCab.filter(b=>b[4]<cabinet-.001&&b[8]>=218&&b[5]-b[2]>.5);
-    const cabinetFace=Math.max(...cabinetDoors.map(b=>b[4]));
-    return [
-        {keys:["floor"],axis:2,sign:1,plane:0,bounds:[west,north,east,south]},
-        {keys:["roof"],axis:2,sign:-1,plane:ceiling,bounds:[west,north,east,south]},
-        {keys:["west","entryPosts"],axis:0,sign:1,plane:west,bounds:[north,0,south,ceiling]},
-        {keys:["north"],axis:1,sign:1,plane:north,bounds:[west,0,east,ceiling]},
-        {keys:["south"],axis:1,sign:-1,plane:south,bounds:[west,0,east,ceiling]},
-        {keys:["northCab"],axis:1,sign:1,plane:cabinetFace,bounds:[west,0,east,ceiling]}
-    ];
-}
-
 const $=(id)=>document.getElementById(id);
 $("inner-label").querySelector("span").textContent="4.80 × "+data.designDimensions.livingRoomDepth.toFixed(2)+" m";
 const canvas=$("scene"), stage=$("stage"), section=$("section"), objectMenu=$("object");
@@ -3625,8 +3601,7 @@ const walkDirections={w:[1,0],arrowup:[1,0],s:[-1,0],arrowdown:[-1,0],a:[0,-1],a
 const walkKeyCodes={KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d"};
 const walkInputs=new Map();
 let walkPosition=[...walkOrigin],walkHeight=0,walkYaw=0,walkPitch=0,walkAnimation=null,lastWalkTime=null;
-const entryFurniture=editable.filter(g=>g.info[1]==="外廳");
-let program, uniform, outline, entryTexture, entryLightReady=false;
+let program, uniform, outline;
 
 function shader(kind,code){
     const s=gl.createShader(kind);
@@ -3635,49 +3610,8 @@ function shader(kind,code){
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
     return s;
 }
-function loadEntryLight(){
-    const texture=gl.createTexture();
-    entryTexture=texture;
-    entryLightReady=false;
-    gl.bindTexture(gl.TEXTURE_2D,texture);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]));
-    const image=new Image();
-    image.onload=()=>{
-        if(entryTexture!==texture||gl.isContextLost())return;
-        gl.bindTexture(gl.TEXTURE_2D,texture);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.BROWSER_DEFAULT_WEBGL);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-        entryLightReady=true;
-        schedule();
-    };
-    const revision=document.querySelector('meta[name="model-revision"]')?.content;
-    image.src="./entry-light.jpg"+(revision?"?v="+revision:"");
-}
 function init(){
     const vectorLiteral=point=>"vec"+point.length+"("+point.map(value=>value.toFixed(5)).join(",")+")";
-    const shadowSize=entryFurniture.map(g=>vectorLiteral([(g.b[3]-g.b[0])*.5,(g.b[4]-g.b[1])*.5])).join(",");
-    const atlasCells=entryLightmapLayout(data).map(({keys,axis,sign,plane,bounds},index)=>{
-        const wall=["west","north","south"].includes(keys[0]);
-        const normal="xyz"[axis], planeAxes=["yz","xz","xy"][axis];
-        const start=vectorLiteral(bounds.slice(0,2)), end=vectorLiteral(bounds.slice(2));
-        const slot=vectorLiteral([index%3,Math.floor(index/3)]);
-        return `
-    if(n.${normal}*${sign.toFixed(1)}>.995&&abs(p.${normal}-(${plane.toFixed(5)}))<.0007){
-      vec2 uv=(p.${planeAxes}-${start})/(${end}-${start});
-      if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.)))){
-        ${wall
-            ? "return vec3(.73-.13*smoothstep(entryWest,entryEast,p.x));"
-            : `return texture(entryLightmap,(${slot}+(5.+uv*182.)/192.)/vec2(3.,2.)).rgb;`}
-      }
-    }`;
-    }).join("");
     const {main,accents,tvCenter,tvSize}=data.livingLighting;
     const {table,entry,storage}=data.outerLighting;
     const vertex=`#version 300 es
@@ -3710,10 +3644,6 @@ uniform bool selected;
 uniform bool stroke;
 uniform vec4 roomLight;
 uniform vec4 outerLight;
-uniform bool finishEntry;
-uniform bool entryLightEnabled;
-uniform sampler2D entryLightmap;
-uniform vec4 entryShadows[${entryFurniture.length}];
 uniform vec3 eyePosition;
 out vec4 outColor;
 const vec3 mainLamp=${vectorLiteral(main)};
@@ -3729,31 +3659,6 @@ float weather(vec2 uv){
   f=f*f*(3.-2.*f);
   return mix(mix(noise(cell),noise(cell+vec2(1,0)),f.x),
              mix(noise(cell+vec2(0,1)),noise(cell+vec2(1)),f.x),f.y);
-}
-const vec2 entryShadowSize[${entryFurniture.length}]=vec2[${entryFurniture.length}](${shadowSize});
-float entryContactShadow(){
-  float shade=0.;
-  for(int i=0;i<${entryFurniture.length};i++){
-    vec4 pose=entryShadows[i];
-    vec2 delta=p.xy-pose.xy;
-    vec2 local=vec2(dot(delta,pose.zw),dot(delta,vec2(-pose.w,pose.z)));
-    vec2 edge=abs(local)-entryShadowSize[i];
-    float distance=length(max(edge,vec2(0.)))+min(max(edge.x,edge.y),0.);
-    shade=max(shade,1.-smoothstep(-.06,.19,distance));
-  }
-  return shade;
-}
-vec3 entryLight(){
-  const float entryWest=${data.designDimensions.outerHallWall.westInteriorX.toFixed(5)};
-  const float entryEast=${data.designDimensions.measuredEntry.livingWallEnd.toFixed(5)};
-  ${atlasCells}
-  return vec3(-1.);
-}
-float timber(vec2 grain){
-  float figure=weather(grain*vec2(58.,1.35));
-  vec2 fibre=vec2(grain.x*184.+figure*1.25,grain.y*3.6);
-  float detail=1.-smoothstep(.40,1.25,max(fwidth(fibre.x),fwidth(fibre.y)));
-  return .965+.09*figure+.085*(weather(fibre)-.5)*detail;
 }
 float ceilingLight(vec3 source){
   vec3 ray=source-p;
@@ -3785,14 +3690,7 @@ void main(){
     color*=.93+.12*noise(vec2(row,floor(position/1.20)))+.022*sin(p.y*390.+sin(p.x*9.));
     if(seam<.012||end<.0013)color*=.88;
   }
-  bool northJoinery=finishEntry&&p.x>=${data.designDimensions.outerHallWall.westInteriorX.toFixed(3)}-.001
-    &&p.x<=${data.designDimensions.measuredEntry.livingWallX.toFixed(3)}&&p.y>=-.031&&p.y<=.49&&p.z>=0.&&p.z<=2.401;
-  if(pat==2.||pat==7.){
-    if(northJoinery&&pat==2.){
-      vec2 surface=abs(n.z)>.6?p.yx:(abs(n.x)>.6?p.yz:p.xz);
-      color*=timber(surface);
-    }else color*=1.+.022*sin((abs(n.x)>.5?p.y:p.x)*430.+p.z*12.);
-  }
+  if(pat==2.||pat==7.) color*=1.+.022*sin((abs(n.x)>.5?p.y:p.x)*430.+p.z*12.);
   if(pat==17.){
     vec2 plane=abs(n.z)>.8?p.xy:(abs(n.x)>.8?p.yz:p.xz);
     vec2 stone=plane*295.;
@@ -3951,7 +3849,10 @@ void main(){
     color*=.65+.48*smoothstep(-.30,.40,reflection.z);
     color+=vec3(.22)*pow(max(dot(reflection,normalize(vec3(-.5,-.4,.72))),0.),14.);
   }
-  if(pat==53.) color*=timber(p.yz);
+  if(pat==53.){
+    float grain=p.y*1060.+sin(p.z*8.+sin(p.y*29.))*.97;
+    color*=.96+.085*sin(grain)*sin(p.y*45.+p.z*.9)+.08*(weather(vec2(p.y*80.,p.z*2.5))-.5);
+  }
   if(pat==49.){
     vec2 uv=abs(n.x)>.5?p.yz:p.xz;
     color*=.96+.08*weather(uv*96.);
@@ -3964,20 +3865,7 @@ void main(){
   if(pat==10.) color=mix(color,vec3(.90,.95,.91),.29);
   if(selected) color=mix(color,vec3(.45,.67,.50),.34);
   float opacity=pat==49.?.43:pat==10.?.65:pat==5.?.32:1.;
-  if(finishEntry&&pat==5.&&p.x<${data.designDimensions.measuredEntry.livingWallX.toFixed(3)}&&p.z<3.2){
-    float grazing=pow(1.-abs(dot(normalize(eyePosition-p),normalize(n))),3.);
-    float sky=smoothstep(.0,.8,reflect(-normalize(eyePosition-p),normalize(n)).z);
-    color=mix(color,vec3(.82,.87,.88),.35*sky);
-    opacity=.23+.22*grazing;
-  }
   vec3 shaded=color*l;
-  if(entryLightEnabled&&opacity>.99){
-    vec3 light=entryLight();
-    if(light.r>=0.){
-      shaded=color*(vec3(.49)+light*.65);
-      if(pat==1.&&n.z>.995)shaded*=1.-.18*entryContactShadow();
-    }
-  }
   if(roomLight.w<.999&&p.x>${data.designDimensions.measuredEntry.livingWallEnd.toFixed(3)}&&p.x<8.001&&p.y>=0.&&p.y<=4.8&&p.z>=-.001&&p.z<=3.6001){
     float warmLight=roomLight.x*.91*ceilingLight(mainLamp)+roomLight.z*.78*screenHalo();
     for(int i=0;i<${accents.length};i++){
@@ -4003,9 +3891,7 @@ void main(){
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    uniform=Object.fromEntries(["viewProjection","pose","selected","stroke","roomLight","outerLight","finishEntry","entryLightEnabled","entryLightmap","entryShadows[0]","eyePosition"].map(k=>[k,gl.getUniformLocation(program,k)]));
-    gl.uniform1i(uniform.entryLightmap,0);
-    loadEntryLight();
+    uniform=Object.fromEntries(["viewProjection","pose","selected","stroke","roomLight","outerLight","eyePosition"].map(k=>[k,gl.getUniformLocation(program,k)]));
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(0,0,0,0);
     const lowWalls=(boxes,level=0)=>boxes.filter(b=>b[2]<level+.135&&b[5]>level)
@@ -4248,10 +4134,6 @@ function draw(){
     const useDaylight=showingExterior()||showingPlan()||exteriorMenu.value==="actual";
     gl.uniform4fv(uniform.roomLight,lightProfiles[useDaylight?"day":lightMode]);
     gl.uniform4fv(uniform.outerLight,outerLightProfiles[useDaylight?"day":outerLightMode]);
-    gl.uniform1i(uniform.finishEntry,!useDaylight);
-    const hasEntryLight=entryLightReady&&!useDaylight&&outerLightMode==="day";
-    gl.uniform1i(uniform.entryLightEnabled,hasEntryLight);
-    if(hasEntryLight)gl.uniform4fv(uniform["entryShadows[0]"],entryFurniture.flatMap(pose));
     gl.uniform1i(uniform.stroke,false);
     const glass=[];
     const usePaint=exteriorMenu.value!=="actual";
@@ -4632,17 +4514,7 @@ function updateViewLabel(){
 }
 function resetWalk(){
     stopWalk();
-    let start=walkOrigin, height=0, yaw=0, aim=0;
-    if(walkStart==="entry"){
-        const {outerHallWall,measuredEntry}=data.designDimensions;
-        const west=outerHallWall.westInteriorX;
-        const candidate=[west+(measuredEntry.livingWallX-west)*.87,3.72];
-        if(canWalkTo(...candidate)){
-            start=candidate;
-            yaw=-2.47;
-            aim=-.085;
-        }
-    }
+    let start=walkOrigin, height=0, yaw=0;
     if(walkStart==="outside"){
         start=outsideOrigin;
         height=outdoorElevation(...start)??-.214;
@@ -4677,7 +4549,7 @@ function resetWalk(){
     walkPosition=[...start];
     walkHeight=height;
     walkYaw=yaw;
-    walkPitch=aim;
+    walkPitch=0;
     lens=1;
     updateViewLabel();
     schedule();
@@ -4729,7 +4601,7 @@ const viewMenus=[$("model-view"),$("fullscreen-view")];
 const viewButtons=Array.from($("view-actions").querySelectorAll("button"));
 const viewGroups=[
     ["外觀與整棟",["exterior","orbit"]],
-    ["漫遊",["walk-entry","walk","walk-upstairs","walk-third","walk-outside","walk-study-bedroom","walk-west-bedroom","walk-balcony"]],
+    ["漫遊",["walk","walk-upstairs","walk-third","walk-outside","walk-study-bedroom","walk-west-bedroom","walk-balcony"]],
     ["樓層平面",["plan","upper-plan","third-plan"]]
 ];
 for(const menu of viewMenus){
@@ -4791,9 +4663,6 @@ function setView(value){
     $("exterior").setAttribute("aria-pressed",view==="exterior");
     $("orbit").setAttribute("aria-pressed",view==="orbit");
     $("orbit-floor").hidden=view!=="orbit";
-    const inEntryWalk=view==="walk"&&walkStart==="entry";
-    $("walk-entry").setAttribute("aria-pressed",String(inEntryWalk));
-    $("entry-walk").setAttribute("aria-pressed",String(inEntryWalk));
     $("walk").setAttribute("aria-pressed",view==="walk"&&walkStart==="first");
     $("walk-upstairs").setAttribute("aria-pressed",view==="walk"&&walkStart==="second");
     $("walk-study-bedroom").setAttribute("aria-pressed",view==="walk"&&walkStart==="study-bedroom");
@@ -4855,7 +4724,6 @@ function openPlan(upper){
     if(selected&&upstairsFurnitureKeys.has(selected.key)!==upper)selected=null;
     setView(upper?"upperPlan":"plan");
 }
-$("entry-walk").onclick=$("walk-entry").onclick=()=>enterWalk("entry");
 $("walk").onclick=()=>enterWalk("first");
 $("walk-upstairs").onclick=()=>enterWalk("second");
 $("walk-study-bedroom").onclick=()=>enterWalk("study-bedroom");
@@ -5137,8 +5005,8 @@ try{
 }
 applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
-else enterWalk("entry");
+else setView("exterior");
 </script>
-    <script src="./check-version.js?v=73f5cb416ceed6e9" defer></script>
+    <script src="./check-version.js?v=ee762c137669d252" defer></script>
 </body>
 </html>

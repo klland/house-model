@@ -170,7 +170,7 @@ canvas.moving{cursor:move}
     .toolbar-actions{flex-basis:100%;justify-content:flex-end}
 }
 </style>
-    <meta name="model-revision" content="85b6dd3613fadc13">
+    <meta name="model-revision" content="73f5cb416ceed6e9">
 </head>
 <body>
 <header class="shell-header">
@@ -3663,15 +3663,19 @@ function loadEntryLight(){
 function init(){
     const vectorLiteral=point=>"vec"+point.length+"("+point.map(value=>value.toFixed(5)).join(",")+")";
     const shadowSize=entryFurniture.map(g=>vectorLiteral([(g.b[3]-g.b[0])*.5,(g.b[4]-g.b[1])*.5])).join(",");
-    const atlasCells=entryLightmapLayout(data).map(({axis,sign,plane,bounds},index)=>{
+    const atlasCells=entryLightmapLayout(data).map(({keys,axis,sign,plane,bounds},index)=>{
+        const wall=["west","north","south"].includes(keys[0]);
         const normal="xyz"[axis], planeAxes=["yz","xz","xy"][axis];
         const start=vectorLiteral(bounds.slice(0,2)), end=vectorLiteral(bounds.slice(2));
         const slot=vectorLiteral([index%3,Math.floor(index/3)]);
         return `
     if(n.${normal}*${sign.toFixed(1)}>.995&&abs(p.${normal}-(${plane.toFixed(5)}))<.0007){
       vec2 uv=(p.${planeAxes}-${start})/(${end}-${start});
-      if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))
-        return texture(entryLightmap,(${slot}+(5.+uv*182.)/192.)/vec2(3.,2.)).rgb;
+      if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.)))){
+        ${wall
+            ? "return vec3(.73-.13*smoothstep(entryWest,entryEast,p.x));"
+            : `return texture(entryLightmap,(${slot}+(5.+uv*182.)/192.)/vec2(3.,2.)).rgb;`}
+      }
     }`;
     }).join("");
     const {main,accents,tvCenter,tvSize}=data.livingLighting;
@@ -3740,6 +3744,8 @@ float entryContactShadow(){
   return shade;
 }
 vec3 entryLight(){
+  const float entryWest=${data.designDimensions.outerHallWall.westInteriorX.toFixed(5)};
+  const float entryEast=${data.designDimensions.measuredEntry.livingWallEnd.toFixed(5)};
   ${atlasCells}
   return vec3(-1.);
 }
@@ -5133,6 +5139,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else enterWalk("entry");
 </script>
-    <script src="./check-version.js?v=85b6dd3613fadc13" defer></script>
+    <script src="./check-version.js?v=73f5cb416ceed6e9" defer></script>
 </body>
 </html>

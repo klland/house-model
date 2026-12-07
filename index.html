@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="482a61dd1924b896">
+    <meta name="model-revision" content="f769aa1bd5964e56">
 </head>
 <body>
 <header class="shell-header">
@@ -2969,11 +2969,10 @@ function buildSecondFloor(data){
             const revealEnd=isNorth?windowPlane-windowFrameDepth/2:faceHi;
             coatWindowReveal(side,"x",sideWindow,revealStart,revealEnd);
             box(beamKey,westOutside,lo,beamSill,sideWallEnd,hi,3.60,entryPaint);
-            // The exposed west-facing ends of the side walls and beams meet the front piers.
-            for(const [bottom,top] of [[-.218,sideWindowSill],[beamSill,3.60]]){
-                box("outerWallFinish",westOutside-.001,Math.min(faceLo,lo),bottom,
-                    westOutside,Math.max(faceHi,hi),top,entryConcreteCoating);
-            }
+            // Close the corner between each front pier and the start of the side window.
+            box(side,westOutside,lo,sideWindowSill,sideStart,hi,beamSill,entryPaint);
+            box("outerWallFinish",westOutside-.001,Math.min(faceLo,lo),-.218,
+                westOutside,Math.max(faceHi,hi),3.60,entryConcreteCoating);
             box(side,sideEnd,lo,-.218,sideWallEnd,hi,beamSill,entryPaint);
             // Use the same coating on all three exterior elevations of the entry.
             wallAt("x",westOutside,sideWallEnd,faceLo,faceHi,-.218,3.60,
@@ -5049,6 +5048,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=482a61dd1924b896" defer></script>
+    <script src="./check-version.js?v=f769aa1bd5964e56" defer></script>
 </body>
 </html>

@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="d86509139a5f25f4">
+    <meta name="model-revision" content="e7b44ff0548172d9">
 </head>
 <body>
 <header class="shell-header">
@@ -325,7 +325,7 @@ canvas.moving{cursor:move}
                             <dt>側面柱間</dt><dd>2.50 m</dd>
                             <dt>外廳天花板</dt><dd>3.50 m</dd>
                         </dl>
-                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板採平滑白漆。玄關六角地磚沿用原有配色。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
+                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關六角地磚沿用原有配色。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
                         <p class="note" id="view-note" hidden></p>
                         <button id="export" type="button">下載 GLB 模型</button>
                     </div>
@@ -2872,7 +2872,6 @@ function buildSecondFloor(data){
             pat===0&&r>225&&g>225&&b>215?[194,200,198,0]:null);
     }
     function applyMeasuredEntry(){
-        const entryPaint=[253,252,249,0];
         const entryCeiling=3.50, beamSill=3.17;
         const westOutside=measuredWestOutside, westInside=-.41, wallPlane=(westOutside+westInside)/2;
         const sideWindowHeight=.60, westGlazingShortSide=.45;
@@ -2946,6 +2945,11 @@ function buildSecondFloor(data){
             box(side,westOutside,lo,-.218,sideEnd,hi,sideWindowSill,entryPaint);
             fixedWindow(side,"x",sideStart,sideEnd,(lo+hi)/2,sideWindowSill,beamSill);
             box(beamKey,westOutside,lo,beamSill,sideWallEnd,hi,3.60,entryPaint);
+            // The exposed west-facing ends of the side walls and beams meet the front piers.
+            for(const [bottom,top] of [[-.218,sideWindowSill],[beamSill,3.60]]){
+                box("outerWallFinish",westOutside-.001,Math.min(faceLo,lo),bottom,
+                    westOutside,Math.max(faceHi,hi),top,entryConcreteCoating);
+            }
             box(side,sideEnd,lo,-.218,sideWallEnd,hi,beamSill,entryPaint);
             // Use the same coating on all three exterior elevations of the entry.
             wallAt("x",westOutside,sideWallEnd,faceLo,faceHi,-.218,3.60,
@@ -2953,7 +2957,7 @@ function buildSecondFloor(data){
         }
 
         data.layers.roof=clearSlab(data.layers.roof,[westInside,-.03,dividerEnd,4.835],3.50,3.62);
-        box("roof",westInside,-.03,entryCeiling,dividerEnd,4.835,3.62,entryPaint);
+        box("roof",westInside,-.03,entryCeiling,dividerEnd,4.835,3.62,[241,235,224,3]);
 
         // The retained wall and doorway to the living room use the measured jamb and sill bands.
         const oldDivider=3.089, moved=sideEnd-oldDivider;
@@ -3073,9 +3077,8 @@ function buildSecondFloor(data){
         data.layers.entryTileBands=[];
         const finishBand="entryTileBands", paintDepth=.001;
         box(finishBand,westInside,-.03,beamSill-paintDepth,frontBeamInside,4.835,beamSill,entryPaint);
-        for(const [lo,hi,innerY] of [[northJamb-.40,northJamb,northJamb],[southJamb,southJamb+.40,southJamb]]){
+        for(const [lo,hi,faceStart] of [[-.03,northJamb,northJamb],[southJamb,4.835,southJamb-paintDepth]]){
             box(finishBand,sideStart,lo,0,sideStart+paintDepth,hi,entryCeiling,entryPaint);
-            const faceStart=innerY===hi?innerY:innerY-paintDepth;
             box(finishBand,westInside,faceStart,0,sideStart,faceStart+paintDepth,entryCeiling,entryPaint);
         }
         box("entryTileBands",frontBeamInside,-.03,beamSill,
@@ -5022,6 +5025,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=d86509139a5f25f4" defer></script>
+    <script src="./check-version.js?v=e7b44ff0548172d9" defer></script>
 </body>
 </html>

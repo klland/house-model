@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="4c963bbbc33ea98a">
+    <meta name="model-revision" content="3e25ce380dbfc17a">
 </head>
 <body>
 <header class="shell-header">
@@ -416,6 +416,7 @@ canvas.moving{cursor:move}
 </script>
 <script>"use strict";
 const data=JSON.parse(document.getElementById("model-data").textContent);
+const entryConcreteCoating=[211,207,199,54];
 const pillarAccessories=["livingEntryMirror","livingEntryPegboard"];
 const roomSizes=[], furnitureSizes=[];
 function recordRoom(floor,name,[x0,y0,x1,y1],height,note=""){
@@ -2881,7 +2882,6 @@ function buildSecondFloor(data){
         const sideWindow=[sideStart,sideEnd,sideWindowSill,beamSill];
         const dividerEnd=sideEnd+.181;
         const glass=[190,210,204,5], gray=[62,64,64,0];
-        const entryConcreteCoating=[211,207,199,54];
         data.layers.afterSkirting=data.layers.afterSkirting.map(b=>
             b[0]>=dividerEnd&&b[0]<8.14&&b[9]===27
                 ?[...b.slice(0,6),...entryPaint,b[10]]:b);
@@ -3427,11 +3427,14 @@ const groups=Object.entries(data.layers).map(([key,boxes])=>{
     const b=geometryBounds(boxes,polygons), info=data.objects[key], anchor=info?[(b[0]+b[3])/2,(b[1]+b[4])/2,0]:[0,0,0];
     const coats=data.renovationPaint[key];
     let coated;
-    if(coats){
-        const coat=(pattern,color)=>coats[`${pattern}:${color.join(",")}`]??coats[pattern];
+    const hasEntryFascia=key==="upperFront"||key==="existingEaves";
+    if(coats||hasEntryFascia){
+        const coat=(pattern,color)=>coats?.[`${pattern}:${color.join(",")}`]??coats?.[pattern];
         coated={
             boxes:boxes.map(box=>{
-                const finish=coat(box[9],box.slice(6,9));
+                const isEntryFascia=hasEntryFascia&&box[9]===12&&box[3]<=.59
+                    &&box[2]>=3.47&&box[5]<=3.84;
+                const finish=isEntryFascia?entryConcreteCoating:coat(box[9],box.slice(6,9));
                 return finish?[...box.slice(0,6),...finish,box[10]]:box;
             }),
             polygons:polygons.map(ring=>{
@@ -5011,6 +5014,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=4c963bbbc33ea98a" defer></script>
+    <script src="./check-version.js?v=3e25ce380dbfc17a" defer></script>
 </body>
 </html>

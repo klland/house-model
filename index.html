@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="e7b44ff0548172d9">
+    <meta name="model-revision" content="2d6ae828dff745d4">
 </head>
 <body>
 <header class="shell-header">
@@ -948,9 +948,10 @@ function buildSecondFloor(data){
     const upRail=railing(upLine,[firstWest+.058,stairEnd+.115,floor],[firstWest+.058,.83,stairTopZ]);
     joinedHandrail([...firstReturn,...topRail,...secondReturn,...upRail]);
 
+    const windowFrameDepth=.062;
     function joinery(axis,lo,hi,p,z0,z1,parts,aluminum=true,key="upperJoinery",frame=aluminum?white:timber){
         const t=.043,m=.036;
-        const put=(a,b,c,d,material,offset=0,depth=.062)=>axis==="x"
+        const put=(a,b,c,d,material,offset=0,depth=windowFrameDepth)=>axis==="x"
             ?box(key,a,p+offset-depth/2,c,b,p+offset+depth/2,d,material)
             :box(key,p+offset-depth/2,a,c,p+offset+depth/2,b,d,material);
         put(lo,lo+t,z0,z1,frame);
@@ -2888,6 +2889,17 @@ function buildSecondFloor(data){
         const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false)=>joinery(
             axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,gray);
 
+        function coatWindowReveal(key,axis,[left,right,sill,head],from,to){
+            const depth=.001;
+            const strip=(a,z0,b,z1)=>axis==="x"
+                ?box(key,a,from,z0,b,to,z1,entryConcreteCoating)
+                :box(key,from,a,z0,to,b,z1,entryConcreteCoating);
+            strip(left,sill,left+depth,head);
+            strip(right-depth,sill,right,head);
+            strip(left+depth,sill,right-depth,sill+depth);
+            strip(left+depth,head-depth,right-depth,head);
+        }
+
         // The 420 cm opening is measured between the two front piers.
         const horizontalWindowWidth=1.30, horizontalWindowSill=1.52;
         const horizontalWindowStart=northJamb+(sideLightLeft-northJamb-horizontalWindowWidth)/2;
@@ -2922,6 +2934,11 @@ function buildSecondFloor(data){
         data.layers.outerWallFinish=data.layers.outerWallFinish.filter(b=>b[3]>-.60);
         wallAt("y",northJamb,southJamb,westOutside-.001,westOutside,0,beamSill,
             frontOpenings,"outerWallFinish",entryConcreteCoating);
+        // Continue the exterior coating down past the exposed edge of the interior floor.
+        box("outerWallFinish",westOutside-.001,northJamb,-.214,westOutside,doorLeft,0,entryConcreteCoating);
+        for(const opening of frontOpenings.slice(0,2)){
+            coatWindowReveal("outerWallFinish","y",opening,westOutside-.001,wallPlane-windowFrameDepth/2);
+        }
         data.layers.entryPosts=[];
         for(const [lo,hi] of [[northJamb-.40,northJamb],[southJamb,southJamb+.40]]){
             box("entryPosts",westOutside,lo,-.22,sideStart,hi,entryCeiling,entryConcreteCoating);
@@ -2943,7 +2960,13 @@ function buildSecondFloor(data){
                 data.layers[key]=clearSlab(data.layers[key],sideBounds,-.228,3.60);
             }
             box(side,westOutside,lo,-.218,sideEnd,hi,sideWindowSill,entryPaint);
-            fixedWindow(side,"x",sideStart,sideEnd,(lo+hi)/2,sideWindowSill,beamSill);
+            const windowPlane=(lo+hi)/2;
+            fixedWindow(side,"x",sideStart,sideEnd,windowPlane,sideWindowSill,beamSill);
+            // Finish the outside jambs, sill and head up to the glazing frame.
+            const isNorth=side==="north";
+            const revealStart=isNorth?faceLo:windowPlane+windowFrameDepth/2;
+            const revealEnd=isNorth?windowPlane-windowFrameDepth/2:faceHi;
+            coatWindowReveal(side,"x",sideWindow,revealStart,revealEnd);
             box(beamKey,westOutside,lo,beamSill,sideWallEnd,hi,3.60,entryPaint);
             // The exposed west-facing ends of the side walls and beams meet the front piers.
             for(const [bottom,top] of [[-.218,sideWindowSill],[beamSill,3.60]]){
@@ -5025,6 +5048,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=e7b44ff0548172d9" defer></script>
+    <script src="./check-version.js?v=2d6ae828dff745d4" defer></script>
 </body>
 </html>

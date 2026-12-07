@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="2d6ae828dff745d4">
+    <meta name="model-revision" content="482a61dd1924b896">
 </head>
 <body>
 <header class="shell-header">
@@ -2889,13 +2889,13 @@ function buildSecondFloor(data){
         const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false)=>joinery(
             axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,gray);
 
-        function coatWindowReveal(key,axis,[left,right,sill,head],from,to){
+        function coatWindowReveal(key,axis,[left,right,sill,head],from,to,rightJamb=true){
             const depth=.001;
             const strip=(a,z0,b,z1)=>axis==="x"
                 ?box(key,a,from,z0,b,to,z1,entryConcreteCoating)
                 :box(key,from,a,z0,to,b,z1,entryConcreteCoating);
             strip(left,sill,left+depth,head);
-            strip(right-depth,sill,right,head);
+            if(rightJamb)strip(right-depth,sill,right,head);
             strip(left+depth,sill,right-depth,sill+depth);
             strip(left+depth,head-depth,right-depth,head);
         }
@@ -2936,9 +2936,10 @@ function buildSecondFloor(data){
             frontOpenings,"outerWallFinish",entryConcreteCoating);
         // Continue the exterior coating down past the exposed edge of the interior floor.
         box("outerWallFinish",westOutside-.001,northJamb,-.214,westOutside,doorLeft,0,entryConcreteCoating);
-        for(const opening of frontOpenings.slice(0,2)){
-            coatWindowReveal("outerWallFinish","y",opening,westOutside-.001,wallPlane-windowFrameDepth/2);
-        }
+        const frontFrameFace=wallPlane-windowFrameDepth/2;
+        coatWindowReveal("outerWallFinish","y",horizontalWindow,westOutside-.001,frontFrameFace);
+        // The sidelight shares its right edge with the door frame.
+        coatWindowReveal("outerWallFinish","y",[sideLightLeft,doorLeft,0,doorHead],westOutside-.001,frontFrameFace,false);
         data.layers.entryPosts=[];
         for(const [lo,hi] of [[northJamb-.40,northJamb],[southJamb,southJamb+.40]]){
             box("entryPosts",westOutside,lo,-.22,sideStart,hi,entryCeiling,entryConcreteCoating);
@@ -5048,6 +5049,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=2d6ae828dff745d4" defer></script>
+    <script src="./check-version.js?v=482a61dd1924b896" defer></script>
 </body>
 </html>

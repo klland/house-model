@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="3e25ce380dbfc17a">
+    <meta name="model-revision" content="d86509139a5f25f4">
 </head>
 <body>
 <header class="shell-header">
@@ -325,7 +325,7 @@ canvas.moving{cursor:move}
                             <dt>側面柱間</dt><dd>2.50 m</dd>
                             <dt>外廳天花板</dt><dd>3.50 m</dd>
                         </dl>
-                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。內側牆、梁、柱面採平滑漆面。玄關六角地磚沿用原有配色。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
+                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板採平滑白漆。玄關六角地磚沿用原有配色。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
                         <p class="note" id="view-note" hidden></p>
                         <button id="export" type="button">下載 GLB 模型</button>
                     </div>
@@ -2872,6 +2872,7 @@ function buildSecondFloor(data){
             pat===0&&r>225&&g>225&&b>215?[194,200,198,0]:null);
     }
     function applyMeasuredEntry(){
+        const entryPaint=[253,252,249,0];
         const entryCeiling=3.50, beamSill=3.17;
         const westOutside=measuredWestOutside, westInside=-.41, wallPlane=(westOutside+westInside)/2;
         const sideWindowHeight=.60, westGlazingShortSide=.45;
@@ -2952,7 +2953,7 @@ function buildSecondFloor(data){
         }
 
         data.layers.roof=clearSlab(data.layers.roof,[westInside,-.03,dividerEnd,4.835],3.50,3.62);
-        box("roof",westInside,-.03,entryCeiling,dividerEnd,4.835,3.62,ceilingPaint);
+        box("roof",westInside,-.03,entryCeiling,dividerEnd,4.835,3.62,entryPaint);
 
         // The retained wall and doorway to the living room use the measured jamb and sill bands.
         const oldDivider=3.089, moved=sideEnd-oldDivider;
@@ -3070,6 +3071,13 @@ function buildSecondFloor(data){
         const tileDepth=.004, frontBeamInside=-.264;
         box("livingEntryTiles",sideEnd-tileDepth,-.03,beamSill,sideEnd,4.835,entryCeiling,entryPaint);
         data.layers.entryTileBands=[];
+        const finishBand="entryTileBands", paintDepth=.001;
+        box(finishBand,westInside,-.03,beamSill-paintDepth,frontBeamInside,4.835,beamSill,entryPaint);
+        for(const [lo,hi,innerY] of [[northJamb-.40,northJamb,northJamb],[southJamb,southJamb+.40,southJamb]]){
+            box(finishBand,sideStart,lo,0,sideStart+paintDepth,hi,entryCeiling,entryPaint);
+            const faceStart=innerY===hi?innerY:innerY-paintDepth;
+            box(finishBand,westInside,faceStart,0,sideStart,faceStart+paintDepth,entryCeiling,entryPaint);
+        }
         box("entryTileBands",frontBeamInside,-.03,beamSill,
             frontBeamInside+tileDepth,4.835,entryCeiling,entryPaint);
         for(const [lo,hi] of [[-.03,-.027],[4.832,4.835]]){
@@ -5014,6 +5022,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=3e25ce380dbfc17a" defer></script>
+    <script src="./check-version.js?v=d86509139a5f25f4" defer></script>
 </body>
 </html>

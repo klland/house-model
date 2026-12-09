@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="f769aa1bd5964e56">
+    <meta name="model-revision" content="c3870ce97aefe8eb">
 </head>
 <body>
 <header class="shell-header">
@@ -2901,10 +2901,10 @@ function buildSecondFloor(data){
         }
 
         // The 420 cm opening is measured between the two front piers.
-        const horizontalWindowWidth=1.30, horizontalWindowSill=1.52;
+        const horizontalWindowWidth=1.35, horizontalWindowHeight=.50, horizontalWindowSill=1.31;
         const horizontalWindowStart=northJamb+(sideLightLeft-northJamb-horizontalWindowWidth)/2;
         const horizontalWindow=[horizontalWindowStart,horizontalWindowStart+horizontalWindowWidth,
-            horizontalWindowSill,horizontalWindowSill+westGlazingShortSide];
+            horizontalWindowSill,horizontalWindowSill+horizontalWindowHeight];
         const frontOpenings=[horizontalWindow,[sideLightLeft,doorLeft,0,doorHead],
             [doorLeft,southJamb,0,doorHead]];
         data.layers.west=[];
@@ -3242,7 +3242,7 @@ function buildSecondFloor(data){
             {name:"玄關｜掛衣區與穿鞋座",detailView:"coat",eye:[bayWest+.15,2.75,1.56],target:[bayWest-.15,4.66,1.24],fov:106}
         );
         Object.assign(data.designDimensions,{
-            westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:westGlazingShortSide},
+            westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
             westDoor:{width:doorWidth,height:doorHead,panelCount:1,fixedSideWidth:westGlazingShortSide,transomHeight:0},
             entryTileWidthAtDoor:doorWidth,
             measuredEntry:{westWidth:4.20,sideOpening:measuredSideOpening,ceilingHeight:entryCeiling,
@@ -5048,6 +5048,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=f769aa1bd5964e56" defer></script>
+    <script src="./check-version.js?v=c3870ce97aefe8eb" defer></script>
 </body>
 </html>

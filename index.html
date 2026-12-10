@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="c3870ce97aefe8eb">
+    <meta name="model-revision" content="e219bd9240a71644">
 </head>
 <body>
 <header class="shell-header">
@@ -2886,8 +2886,8 @@ function buildSecondFloor(data){
         data.layers.afterSkirting=data.layers.afterSkirting.map(b=>
             b[0]>=dividerEnd&&b[0]<8.14&&b[9]===27
                 ?[...b.slice(0,6),...entryPaint,b[10]]:b);
-        const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false)=>joinery(
-            axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,gray);
+        const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false,frame=gray)=>joinery(
+            axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,frame);
 
         function coatWindowReveal(key,axis,[left,right,sill,head],from,to,rightJamb=true){
             const depth=.001;
@@ -2962,7 +2962,7 @@ function buildSecondFloor(data){
             }
             box(side,westOutside,lo,-.218,sideEnd,hi,sideWindowSill,entryPaint);
             const windowPlane=(lo+hi)/2;
-            fixedWindow(side,"x",sideStart,sideEnd,windowPlane,sideWindowSill,beamSill);
+            fixedWindow(side,"x",sideStart,sideEnd,windowPlane,sideWindowSill,beamSill,false,[246,245,241,0]);
             // Finish the outside jambs, sill and head up to the glazing frame.
             const isNorth=side==="north";
             const revealStart=isNorth?faceLo:windowPlane+windowFrameDepth/2;
@@ -5048,6 +5048,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=c3870ce97aefe8eb" defer></script>
+    <script src="./check-version.js?v=e219bd9240a71644" defer></script>
 </body>
 </html>

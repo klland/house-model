@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="cd32243b2c2f1f17">
+    <meta name="model-revision" content="c3870ce97aefe8eb">
 </head>
 <body>
 <header class="shell-header">
@@ -2882,12 +2882,12 @@ function buildSecondFloor(data){
         const sideWindowSill=beamSill-sideWindowHeight;
         const sideWindow=[sideStart,sideEnd,sideWindowSill,beamSill];
         const dividerEnd=sideEnd+.181;
-        const glass=[190,210,204,5], gray=[62,64,64,0], whiteFrame=[246,245,241,0];
+        const glass=[190,210,204,5], gray=[62,64,64,0];
         data.layers.afterSkirting=data.layers.afterSkirting.map(b=>
             b[0]>=dividerEnd&&b[0]<8.14&&b[9]===27
                 ?[...b.slice(0,6),...entryPaint,b[10]]:b);
-        const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false,frame=whiteFrame)=>joinery(
-            axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,frame);
+        const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false)=>joinery(
+            axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,gray);
 
         function coatWindowReveal(key,axis,[left,right,sill,head],from,to,rightJamb=true){
             const depth=.001;
@@ -2913,7 +2913,7 @@ function buildSecondFloor(data){
         fixedWindow("west","y",horizontalWindow[0],horizontalWindow[1],wallPlane,
             horizontalWindow[2],horizontalWindow[3]);
         fixedWindow("west","y",sideLightLeft,doorLeft,wallPlane,0,doorHead);
-        const leaf=joinery("y",doorLeft,southJamb,wallPlane,0,doorHead,{panels:[]},true,"west",whiteFrame);
+        const leaf=joinery("y",doorLeft,southJamb,wallPlane,0,doorHead,{panels:[]},true,"west",gray);
         const leafLeft=doorLeft+.043, leafRight=southJamb-.043, stripEnd=leafLeft+.24;
         // Fill the door frame with the solid three-in-one door finish from the selected sample.
         leaf(leafLeft,stripEnd,.043,doorHead-.043,[73,72,68,0]);
@@ -3075,7 +3075,7 @@ function buildSecondFloor(data){
         const cushion=rounded(cabinetFront+.003,cabinetNorth+.012,dividerEnd-.003,cabinetSouth-.012,.016,cushionTop);
         extrude(windowSeat,cushion,winSill,cushionTop,[183,171,155,4]);
         const insidePlane=(sideEnd+dividerEnd)/2;
-        const oldWindow=fixedWindow(beforeDivider,"y",winLeft,winRight,insidePlane,winSill,winHead,true,gray);
+        const oldWindow=fixedWindow(beforeDivider,"y",winLeft,winRight,insidePlane,winSill,winHead,true);
         oldWindow(winLeft+.043,winRight-.043,2.176,2.224,gray);
         for(const fraction of [1/3,2/3]){
             const y=winLeft+(winRight-winLeft)*fraction;
@@ -5048,6 +5048,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=cd32243b2c2f1f17" defer></script>
+    <script src="./check-version.js?v=c3870ce97aefe8eb" defer></script>
 </body>
 </html>

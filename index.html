@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="ada6d59db1649488">
+    <meta name="model-revision" content="5f6de61178651945">
 </head>
 <body>
 <header class="shell-header">
@@ -3184,12 +3184,12 @@ function buildSecondFloor(data){
         const tileWest=wallPlane+windowFrameDepth/2;
         function tileFootprint(inset){
             const radius=tileRadius-inset;
-            const cx=tileEdge-tileRadius, cy=sideLightLeft+tileRadius;
+            const cx=tileEdge-tileRadius, cy=doorLeft+tileRadius;
             const arc=Array.from({length:28},(_,i)=>{
                 const angle=i*Math.PI/54;
                 return [cx+radius*Math.sin(angle),cy-radius*Math.cos(angle)];
             });
-            return [[tileWest,sideLightLeft+inset],...arc,
+            return [[tileWest,doorLeft+inset],...arc,
                 [tileEdge-inset,bayBack-inset],[tileWest,bayBack-inset]];
         }
         const [, ,sample]=data.polygons.entry;
@@ -3220,7 +3220,7 @@ function buildSecondFloor(data){
         const hexRadius=.1615, columnPitch=.246, rowPitch=.28405;
         for(let column=0;tileWest+column*columnPitch<=tileEdge+hexRadius;column++){
             const x=tileWest+column*columnPitch;
-            const firstY=sideLightLeft+(column%2)*rowPitch/2;
+            const firstY=doorLeft+(column%2)*rowPitch/2;
             for(let row=0;firstY+row*rowPitch<=bayBack+hexRadius;row++){
                 const y=firstY+row*rowPitch;
                 const hexagon=Array.from({length:6},(_,i)=>{
@@ -3262,7 +3262,7 @@ function buildSecondFloor(data){
         Object.assign(data.designDimensions,{
             westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
             westDoor:{width:doorWidth,height:doorHead,panelCount:1,fixedSideWidth:westGlazingShortSide,transomHeight:0},
-            entryTileWidthAtDoor:southJamb-sideLightLeft,
+            entryTileWidthAtDoor:doorWidth,
             measuredEntry:{westWidth:4.20,sideOpening:measuredSideOpening,ceilingHeight:entryCeiling,
                 beamHeight:beamSill,sideWindowHeight,sideWindowSill,sideWindowHead:beamSill,
                 livingWallX:sideEnd,livingWallEnd:dividerEnd}
@@ -5066,6 +5066,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=ada6d59db1649488" defer></script>
+    <script src="./check-version.js?v=5f6de61178651945" defer></script>
 </body>
 </html>

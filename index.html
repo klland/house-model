@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="c3870ce97aefe8eb">
+    <meta name="model-revision" content="ada6d59db1649488">
 </head>
 <body>
 <header class="shell-header">
@@ -3119,6 +3119,8 @@ function buildSecondFloor(data){
         const extendedShoeCabinetEast=shoeBenchWest-.02;
         const shoeCabinetScale=(extendedShoeCabinetEast-shoeCabinetWest)/(shoeCabinetEast-shoeCabinetWest);
         const shoeCabinet="southCab";
+        const fitShoeCabinet=x=>fitHall(x>=shoeCabinetWest&&x<=shoeCabinetEast
+            ?shoeCabinetWest+(x-shoeCabinetWest)*shoeCabinetScale:x);
         data.layers[shoeCabinet]=data.layers[shoeCabinet].filter(b=>b[0]<=shoeCabinetEast);
         data.polygons[shoeCabinet]=data.polygons[shoeCabinet].filter(([points])=>
             points.every(([x])=>x<=shoeCabinetEast));
@@ -3128,8 +3130,7 @@ function buildSecondFloor(data){
         for(const key of ["northCab","southCab"]){
             const fitCabinet=key==="northCab"
                 ?x=>westInside+(fitHall(x)-westInside)*northCabinetScale
-                :x=>fitHall(x>=shoeCabinetWest&&x<=shoeCabinetEast
-                    ?shoeCabinetWest+(x-shoeCabinetWest)*shoeCabinetScale:x);
+                :fitShoeCabinet;
             const originalTop=Math.max(...data.layers[key].map(b=>b[5]));
             const topLift=sideCabinetTop-originalTop;
             // Shift the top panels together to preserve their thickness and the lower shelf positions.
@@ -3151,10 +3152,8 @@ function buildSecondFloor(data){
                 return [outline,a,b,color,axis,pattern];
             });
         }
-        // Round the corner back toward the cabinet, keeping the end of the tile aligned with it.
-        const tileEdge=fitHall(extendedShoeCabinetEast), tileRadius=1.15;
         // The open coat bay shares the shoe cabinet's height and meets it at the bench.
-        const bayWest=tileEdge, bayEast=fitHall(3.055), bayTop=sideCabinetTop;
+        const bayWest=fitHall(extendedShoeCabinetEast), bayEast=fitHall(3.055), bayTop=sideCabinetTop;
         const bayFront=4.436, bayBack=4.835;
         const benchFront=4.404, benchTop=.455, cushionHeight=.045;
         const cabinetBottom=.1824;
@@ -3180,19 +3179,22 @@ function buildSecondFloor(data){
                 beam(shoeCabinet,[x,hookRailY-.059,height],[x,hookRailY-.071,height+.027],.014,.014,hookMetal);
             }
         }
-        const isInsideHall=([points])=>points.some(([x])=>x>shoeCabinetWest);
-        const [border,grout]=data.polygons.entry.filter(part=>part[1]<.0014&&isInsideHall(part));
-        const cx=tileEdge-tileRadius, cy=border[0][0][1]+tileRadius;
-        function roundTileBorder(points){
-            const [west,north]=points[0], south=points.at(-1)[1];
-            const radius=cy-north;
+        // The third shoe-cabinet door ends at this panel seam, measured from the entry.
+        const tileEdge=fitShoeCabinet(1.37465), tileRadius=1.15, tileBorder=.009;
+        const tileWest=wallPlane+windowFrameDepth/2;
+        function tileFootprint(inset){
+            const radius=tileRadius-inset;
+            const cx=tileEdge-tileRadius, cy=sideLightLeft+tileRadius;
             const arc=Array.from({length:28},(_,i)=>{
                 const angle=i*Math.PI/54;
                 return [cx+radius*Math.sin(angle),cy-radius*Math.cos(angle)];
             });
-            return [[west,north],...arc,[cx+radius,south],[west,south]];
+            return [[tileWest,sideLightLeft+inset],...arc,
+                [tileEdge-inset,bayBack-inset],[tileWest,bayBack-inset]];
         }
-        const tileOutline=roundTileBorder(grout[0]);
+        const [, ,sample]=data.polygons.entry;
+        const [border,grout]=data.polygons.entry;
+        const tileOutline=tileFootprint(tileBorder);
         function cutHexagon(points){
             return tileOutline.reduce((tile,[ax,ay],i)=>{
                 const [bx,by]=tileOutline[(i+1)%tileOutline.length];
@@ -3210,12 +3212,28 @@ function buildSecondFloor(data){
                 });
             },points);
         }
-        data.polygons.entry=data.polygons.entry.flatMap(prism=>{
-            if(!isInsideHall(prism))return [prism];
-            const points=prism===border?roundTileBorder(prism[0]):
-                prism===grout?tileOutline:cutHexagon(prism[0]);
-            return points.length>=3?[[points,...prism.slice(1)]]:[];
-        });
+        data.polygons.entry=[
+            [tileFootprint(0),...border.slice(1)],
+            [tileOutline,...grout.slice(1)]
+        ];
+        const tileColors=[[200,185,163],[197,182,159],[183,166,141],[192,173,149]];
+        const hexRadius=.1615, columnPitch=.246, rowPitch=.28405;
+        for(let column=0;tileWest+column*columnPitch<=tileEdge+hexRadius;column++){
+            const x=tileWest+column*columnPitch;
+            const firstY=sideLightLeft+(column%2)*rowPitch/2;
+            for(let row=0;firstY+row*rowPitch<=bayBack+hexRadius;row++){
+                const y=firstY+row*rowPitch;
+                const hexagon=Array.from({length:6},(_,i)=>{
+                    const angle=i*Math.PI/3;
+                    return [x+hexRadius*Math.cos(angle),y+hexRadius*Math.sin(angle)];
+                });
+                const points=cutHexagon(hexagon);
+                if(points.length>=3){
+                    const color=tileColors[(column*3+row)%tileColors.length];
+                    data.polygons.entry.push([points,sample[1],sample[2],color,sample[4],sample[5]]);
+                }
+            }
+        }
         const shiftHall=(key,dx,dz=0)=>{
             for(const b of data.layers[key]){
                 for(const i of [0,3])b[i]+=dx;
@@ -3244,7 +3262,7 @@ function buildSecondFloor(data){
         Object.assign(data.designDimensions,{
             westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
             westDoor:{width:doorWidth,height:doorHead,panelCount:1,fixedSideWidth:westGlazingShortSide,transomHeight:0},
-            entryTileWidthAtDoor:doorWidth,
+            entryTileWidthAtDoor:southJamb-sideLightLeft,
             measuredEntry:{westWidth:4.20,sideOpening:measuredSideOpening,ceilingHeight:entryCeiling,
                 beamHeight:beamSill,sideWindowHeight,sideWindowSill,sideWindowHead:beamSill,
                 livingWallX:sideEnd,livingWallEnd:dividerEnd}
@@ -5048,6 +5066,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=c3870ce97aefe8eb" defer></script>
+    <script src="./check-version.js?v=ada6d59db1649488" defer></script>
 </body>
 </html>

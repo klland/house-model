@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="874eb39d26fd63b1">
+    <meta name="model-revision" content="e856122d8827b391">
 </head>
 <body>
 <header class="shell-header">
@@ -3041,7 +3041,7 @@ function buildSecondFloor(data){
         data.layers[windowSeat]=[];
         data.polygons[windowSeat]=[];
         data.interiorVariants.after.push(windowSeat);
-        data.interiorVariants.names[windowSeat]="原矮牆與外廳矮櫃";
+        data.interiorVariants.names[windowSeat]="原矮牆、外廳矮櫃與軟墊";
         box(beforeDivider,sideEnd,winLeft,0,dividerEnd,winRight,winSill,entryPaint);
         box(windowSeat,sideEnd,cabinetNorth,0,dividerEnd,winRight,winSill,entryPaint);
         box(beforeDivider,sideEnd,winLeft,winHead,dividerEnd,winRight,beamSill,entryPaint);
@@ -3178,6 +3178,11 @@ function buildSecondFloor(data){
             box(northOpenCabinet,cabWest+board,cabNorth+board,z,cabEast,cabSouth-board,z+board,
                 level===6?shell:shelves);
         }
+
+        // The cushion begins beside the open cabinet and covers the remaining seat.
+        const cushionTop=winSill+.045;
+        const cushion=rounded(cabinetFront+.003,cabSouth+.012,dividerEnd-.003,cabinetSouth-.012,.016,cushionTop);
+        extrude(windowSeat,cushion,winSill,cushionTop,[183,171,155,4]);
 
         // The open coat bay shares the shoe cabinet's height and meets it at the bench.
         const bayWest=fitHall(extendedShoeCabinetEast), bayEast=fitHall(3.055), bayTop=sideCabinetTop;
@@ -3582,7 +3587,7 @@ function populateSizeCatalog(){
     ]){
         recordFurniture(floor,room,name,groups.find(group=>group.key===key).b,note);
     }
-    recordFurniture("一樓","外廳","窗下矮櫃",
+    recordFurniture("一樓","外廳","窗下矮櫃與軟墊",
         geometryBounds(layer("livingEntrySeat").slice(1),data.polygons.livingEntrySeat),"改造後");
 
     for(const [kind,rows,unit,digits] of [["room",roomSizes,1,2],["furniture",furnitureSizes,100,1]]){
@@ -5094,6 +5099,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=874eb39d26fd63b1" defer></script>
+    <script src="./check-version.js?v=e856122d8827b391" defer></script>
 </body>
 </html>

@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="5f6de61178651945">
+    <meta name="model-revision" content="3655dd96c8f2313f">
 </head>
 <body>
 <header class="shell-header">
@@ -323,7 +323,7 @@ canvas.moving{cursor:move}
                             <dt>房屋朝向</dt><dd>坐東朝西</dd>
                             <dt>外廳正面</dt><dd>4.20 m</dd>
                             <dt>側面柱間</dt><dd>2.50 m</dd>
-                            <dt>外廳天花板</dt><dd>3.50 m</dd>
+                            <dt>外廳天花板（改造後）</dt><dd>3.17 m</dd>
                         </dl>
                         <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關六角地磚沿用原有配色。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
                         <p class="note" id="view-note" hidden></p>
@@ -2874,6 +2874,7 @@ function buildSecondFloor(data){
     }
     function applyMeasuredEntry(){
         const entryCeiling=3.50, beamSill=3.17;
+        const finishedCeiling=beamSill, ceilingDrop=entryCeiling-finishedCeiling;
         const westOutside=measuredWestOutside, westInside=-.41, wallPlane=(westOutside+westInside)/2;
         const sideWindowHeight=.60, westGlazingShortSide=.45;
         const northJamb=.32, southJamb=4.52, doorWidth=1.25;
@@ -2981,6 +2982,9 @@ function buildSecondFloor(data){
 
         data.layers.roof=clearSlab(data.layers.roof,[westInside,-.03,dividerEnd,4.835],3.50,3.62);
         box("roof",westInside,-.03,entryCeiling,dividerEnd,4.835,3.62,[241,235,224,3]);
+
+        data.layers.entryCeilingFinish=[];
+        box("entryCeilingFinish",westInside,-.03,finishedCeiling,dividerEnd,4.835,finishedCeiling+.03,[241,235,224,3]);
 
         // The retained wall and doorway to the living room use the measured jamb and sill bands.
         const oldDivider=3.089, moved=sideEnd-oldDivider;
@@ -3242,12 +3246,12 @@ function buildSecondFloor(data){
         };
         const tableShift=-.54;
         for(const key of ["mahjong","chairW","chairE","chairN","chairS"])shiftHall(key,tableShift);
-        shiftHall("lamps",tableShift,-.10);
+        shiftHall("lamps",tableShift,-.10-ceilingDrop);
         data.outerLighting.table[0]+=tableShift;
-        data.outerLighting.table[2]-=.10;
+        data.outerLighting.table[2]-=.10+ceilingDrop;
         for(const lamp of [...data.outerLighting.entry,...data.outerLighting.storage]){
             lamp[0]-=.36;
-            lamp[2]-=.10;
+            lamp[2]-=.10+ceilingDrop;
         }
         for(const camera of data.cameras){
             if(camera.exterior)continue;
@@ -3263,7 +3267,7 @@ function buildSecondFloor(data){
             westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
             westDoor:{width:doorWidth,height:doorHead,panelCount:1,fixedSideWidth:westGlazingShortSide,transomHeight:0},
             entryTileWidthAtDoor:doorWidth,
-            measuredEntry:{westWidth:4.20,sideOpening:measuredSideOpening,ceilingHeight:entryCeiling,
+            measuredEntry:{westWidth:4.20,sideOpening:measuredSideOpening,ceilingHeight:entryCeiling,finishedCeiling,
                 beamHeight:beamSill,sideWindowHeight,sideWindowSill,sideWindowHead:beamSill,
                 livingWallX:sideEnd,livingWallEnd:dividerEnd}
         });
@@ -3343,7 +3347,7 @@ function shortenWestEnd(model,upper){
     for(const key of ["floor","roof","north","south","beforeFloor","beforeNorth","beforeSouth",
         "sideSkin","firstFacadeWindows","beforeFacadeWindows","groundTrim","groundTrimActual",
         "beforeOuterTiles","beforeOuterFacadeTiles","beforeSkirting","afterSkirting","westRollers",
-        "coveredWalk","southWalkActual","newCanopy","entryTileBands","entryBeams","livingEntryBeam",
+        "coveredWalk","southWalkActual","newCanopy","entryTileBands","entryCeilingFinish","entryBeams","livingEntryBeam",
         "livingMainLight","livingAccentLights"]){
         remapLayer(key,groundX);
     }
@@ -3406,7 +3410,7 @@ const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view");
 const exteriorVariants=data.exteriorVariants, interiorVariants=data.interiorVariants;
-const plannedEntryLayers=new Set(["west","northCab","southCab","lamps","entryPosts","entryPostTiles","entryTileBands","livingEntryTiles"]);
+const plannedEntryLayers=new Set(["west","northCab","southCab","lamps","entryCeilingFinish","entryPosts","entryPostTiles","entryTileBands","livingEntryTiles"]);
 const retainedPostLayers=["entryPosts","livingEntryPosts"];
 const retainedTileFacingLayers=["entryPostTiles","entryTileBands","livingEntryTiles"];
 const lightProfiles={
@@ -3502,7 +3506,7 @@ function populateSizeCatalog(){
     const {measuredEntry:entry,outerHallWall,westWindow,westDoor}=data.designDimensions;
     const layer=key=>data.layers[key];
     const groundZone=name=>data.rearLayout.zones.find(zone=>zone.name===name).bounds;
-    const outerCeiling=layer("roof").find(b=>b[0]===outerHallWall.westInteriorX&&b[2]===entry.ceilingHeight);
+    const [outerCeiling]=layer("entryCeilingFinish");
     const innerCeiling=layer("roof").find(b=>b[0]===entry.livingWallEnd&&b[1]===0);
     const frontLeaf=layer("westShutterLeaf").find(b=>b[2]>=0&&b[5]-b[2]>1);
     const hallShutters=layer("westRollers").filter(b=>b[0]>1&&b[5]-b[2]>2&&b[6]===66);
@@ -3510,7 +3514,7 @@ function populateSizeCatalog(){
     recordRoom("一樓","外廳（改造前）",[frontLeaf[3],northLeaf[4],entry.livingWallX,southLeaf[1]],
         entry.ceilingHeight,"依鐵捲門內側取尺寸，柱間較窄");
     recordRoom("一樓","外廳（改造後）",[outerHallWall.westInteriorX,outerCeiling[1],entry.livingWallX,outerCeiling[4]],
-        entry.ceilingHeight,"梁下 "+entry.beamHeight.toFixed(2)+" m，南北側窗高 "+
+        entry.finishedCeiling,"梁下 "+entry.beamHeight.toFixed(2)+" m，南北側窗高 "+
         entry.sideWindowHeight.toFixed(2)+" m，西面橫窗高 "+westWindow.height.toFixed(2)+
         " m、窗框下緣離地 "+westWindow.sillAboveFinishedFloor.toFixed(2)+
         " m，大門寬 "+westDoor.width.toFixed(2)+" m，門旁直窗寬 "+westDoor.fixedSideWidth.toFixed(2)+" m");
@@ -4143,7 +4147,7 @@ function styleFor(g,eye){
             rearBalcony.overhead.includes(key)||key===rearBalcony.facade)return "hidden";
         return upstairs.cutWalls.includes(key)?"cut":"full";
     }
-    if(levelView==="upperPlan"||((key==="roof"||key==="rearCeilings")&&upstairsView&&eye[2]>upstairs.floor+.25))return "hidden";
+    if(levelView==="upperPlan"||((["roof","entryCeilingFinish","rearCeilings"].includes(key))&&upstairsView&&eye[2]>upstairs.floor+.25))return "hidden";
     if(key==="firstFacadeWindows"&&cutAway)return "hidden";
     const westPorchView=!cutAway&&upstairsView&&eye[0]<upstairs.westBedroom.roomEast+.75&&eye[2]<third.floor;
     if(westPorchView&&["upperFront","upperTile","upperTileActual","balcony","exteriorSite"].includes(key))return "full";
@@ -4158,7 +4162,7 @@ function styleFor(g,eye){
     if(!cutAway)return "full";
     if(retainedTileFacingLayers.includes(key))return "hidden";
     if(whole&&["north","south","west","east"].includes(key))return "cut";
-    if(["roof","livingEntryBeam","entryBeams","lamps","livingMainLight","livingAccentLights","yard"].includes(key))return "hidden";
+    if(["roof","entryCeilingFinish","livingEntryBeam","entryBeams","lamps","livingMainLight","livingAccentLights","yard"].includes(key))return "hidden";
     if(key==="ac"&&view==="plan")return "hidden";
     if(["rearCeilings","bathCeiling","rearLights","rearGlazing","rearDoorFrames","rearDoors","bathDoor"].includes(key))return "hidden";
     if(["rearWalls","rearStairWalls","beforeHallPaint","afterHallPaint","divider","beforeDivider"].includes(key)||
@@ -5066,6 +5070,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=5f6de61178651945" defer></script>
+    <script src="./check-version.js?v=3655dd96c8f2313f" defer></script>
 </body>
 </html>

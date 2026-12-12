@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="1ffba52a7460aa3f">
+    <meta name="model-revision" content="5a3bf7ed5a6b863c">
 </head>
 <body>
 <header class="shell-header">
@@ -3212,16 +3212,12 @@ function buildSecondFloor(data){
             const angle=-Math.PI/2+i*Math.PI/24;
             return [arcCenter[0]+radius*Math.cos(angle),arcCenter[1]+radius*Math.sin(angle)];
         });
-        const outsideArc=endArc(cornerRadius), insideArc=endArc(cornerRadius-endBoard);
+        const outsideArc=endArc(cornerRadius);
         const bayOutline=[[bayWest,bayFront],...outsideArc,[bayEast,bayBack],[bayWest,bayBack]];
         box(shoeCabinet,bayWest+.025,4.70,0,bayEast-.035,bayBack,.1824,[145,122,100,2]);
         extrude(shoeCabinet,bayOutline,.1824,nicheBottom,bayWood);
         extrude(shoeCabinet,bayOutline,nicheTop,sideCabinetTop,bayWhite);
         box(shoeCabinet,bayWest,bayBack-endBoard,nicheBottom,bayEast,bayBack,nicheTop,nicheBack);
-        box(shoeCabinet,bayEast-endBoard,arcCenter[1],nicheBottom,bayEast,bayBack-endBoard,nicheTop,bayWood);
-        for(let i=1;i<outsideArc.length;i++){
-            extrude(shoeCabinet,[outsideArc[i-1],outsideArc[i],insideArc[i],insideArc[i-1]],nicheBottom,nicheTop,bayWood);
-        }
         box(shoeCabinet,bayWest+.025,bayFront+.045,nicheTop-.007,
             arcCenter[0]-.015,bayFront+.057,nicheTop,[250,224,176,6]);
 
@@ -5113,6 +5109,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=1ffba52a7460aa3f" defer></script>
+    <script src="./check-version.js?v=5a3bf7ed5a6b863c" defer></script>
 </body>
 </html>

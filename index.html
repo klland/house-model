@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="691e71d3783a10cd">
+    <meta name="model-revision" content="c81936cf47ec1a6d">
 </head>
 <body>
 <header class="shell-header">
@@ -249,6 +249,7 @@ canvas.moving{cursor:move}
                     <option value="original">原本木地板</option>
                     <option value="407">407 北歐秋楓</option>
                     <option value="405">405 北歐白橡</option>
+                    <option value="warm-wood">暖淺木色（新樣板）</option>
                 </select>
             </label>
             <div class="zoom"><button type="button" id="smaller" aria-label="縮小">−</button><button type="button" id="larger" aria-label="放大">＋</button></div>
@@ -3558,7 +3559,7 @@ const canvas=$("scene"), stage=$("stage"), section=$("section"), objectMenu=$("o
 const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
-const floorFinishes=new Map([["original",0],["407",1],["405",2]]);
+const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3]]);
 const requestedFloor=new URLSearchParams(location.search).get("floor");
 if(floorFinishes.has(requestedFloor))floorMenu.value=requestedFloor;
 data.cameras.push({
@@ -3900,14 +3901,15 @@ void main(){
   if(pat==30.)l=mix(l,.85,.72);
   vec3 color=c;
   if(floorFinish!=0&&pat==1.&&n.z>.5){
-    // Both sample labels specify 122 × 18 cm planks.
+    // Use the 122 × 18 cm plank format for the sample previews.
     float row=floor(p.y/.18);
     float offset=mod(row,3.)/3.;
     vec2 board=vec2(p.x/1.22+offset,p.y/.18);
     vec2 id=floor(board), uv=fract(board);
     float seed=noise(id);
     bool maple=floorFinish==1;
-    vec3 base=maple?vec3(.665,.614,.533):vec3(.830,.797,.714);
+    bool warmWood=floorFinish==3;
+    vec3 base=warmWood?vec3(.755,.674,.555):maple?vec3(.665,.614,.533):vec3(.830,.797,.714);
     float flow=weather(vec2(uv.x*3.+seed*19.,uv.y*2.));
     float grainY=uv.y+.11*(flow-.5);
     float coarse=weather(vec2(uv.x*2.+seed*13.,grainY*8.));
@@ -3915,6 +3917,10 @@ void main(){
     float fine=weather(fibers);
     float detail=1.-smoothstep(.36,1.4,max(fwidth(fibers.x),fwidth(fibers.y)));
     float grain=(coarse-.5)*(maple?.13:.071)+(fine-.5)*detail*(maple?.13:.058);
+    if(warmWood){
+      float bands=weather(vec2(uv.x*1.6+seed*20.,grainY*18.));
+      grain+=.10*(bands-.5)-.14*smoothstep(.62,.91,bands);
+    }
     color=base*(1.+grain+(seed-.5)*(maple?.085:.055));
     vec2 edge=min(uv,1.-uv);
     vec2 aa=clamp(fwidth(board)*.50,vec2(.0005),vec2(.06));
@@ -5256,6 +5262,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=691e71d3783a10cd" defer></script>
+    <script src="./check-version.js?v=c81936cf47ec1a6d" defer></script>
 </body>
 </html>

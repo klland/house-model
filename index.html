@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="79ffd6d4816b596e">
+    <meta name="model-revision" content="c6fd630f5fea3f21">
 </head>
 <body>
 <header class="shell-header">
@@ -3014,7 +3014,7 @@ function buildSecondFloor(data){
             dividerEnd+.023,pillarSouth-mirrorInset-.006,mirrorTop,[205,218,222,48]);
 
         const railFace=sideEnd-.022, railWood=[199,171,140,2], hookMetal=[80,73,65,0];
-        for(const z of [1.42,1.80]){
+        for(const z of [1.30,1.90]){
             box(pegboard,railFace,pillarNorth+.024,z-.025,
                 sideEnd-.004,pillarSouth-.024,z+.025,railWood);
             for(let col=0;col<5;col++){
@@ -3288,7 +3288,7 @@ function buildSecondFloor(data){
         }
         data.cameras.push(
             {name:"客廳｜柱面全身鏡",detailView:"mirror",eye:[dividerEnd+1.35,3.96,1.55],target:[dividerEnd,pillarCenter,.94],fov:94},
-            {name:"外廳｜柱面雙排掛衣架",detailView:"pegboard",eye:[sideEnd-1.35,3.80,1.65],target:[sideEnd,pillarCenter,1.61],fov:65},
+            {name:"外廳｜柱面雙排掛衣架",detailView:"pegboard",eye:[sideEnd-1.35,3.80,1.65],target:[sideEnd,pillarCenter,1.60],fov:65},
             {name:"玄關｜圓弧鞋櫃與置物格",detailView:"coat",eye:[bayWest-.34,2.62,1.56],target:[(bayWest+bayEast)/2,4.66,1.24],fov:106}
         );
         Object.assign(data.designDimensions,{
@@ -5099,6 +5099,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=79ffd6d4816b596e" defer></script>
+    <script src="./check-version.js?v=c6fd630f5fea3f21" defer></script>
 </body>
 </html>

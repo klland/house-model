@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="4882189d35999bf7">
+    <meta name="model-revision" content="5668ec73af4635b7">
 </head>
 <body>
 <header class="shell-header">
@@ -3211,15 +3211,8 @@ function buildSecondFloor(data){
         // Add a separate cabinet at the north end of the low cabinet, open toward the living room.
         const northOpenCabinet="northOpenCabinet";
         const northCabinet=geometryBounds(data.layers.northCab,data.polygons.northCab??[]);
-        const [,cabNorth,,cabWest,cabSouth,cabTop]=northCabinet;
-        const eastCabinetDepth=.30, cabEast=cabWest+eastCabinetDepth;
-        // Trim the sill beneath the east-facing cabinet to the same front edge.
-        const seatBase=data.layers[windowSeat][0];
-        const eastCabinetBase=[...seatBase];
-        eastCabinetBase[3]=cabEast;
-        eastCabinetBase[4]=seatBase[1]=cabSouth;
-        data.layers[windowSeat].splice(1,0,eastCabinetBase);
-        const cabBottom=winSill, board=.018;
+        const [cabWest,cabNorth,cabEast,cabSouth]=[northCabinet[3],northCabinet[1],dividerEnd-.003,northCabinet[4]];
+        const cabBottom=winSill, cabTop=northCabinet[5], board=.018;
         const shell=[237,233,223,0], shelves=[188,163,134,2];
         data.layers[northOpenCabinet]=[];
         data.interiorVariants.after.push(northOpenCabinet);
@@ -3713,7 +3706,7 @@ function populateSizeCatalog(){
     }
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","左兩格上下連接，開放區離地 100～160 cm"],
-        ["一樓","外廳","北櫃東向開放格","northOpenCabinet","深 30 cm，六格，中段離地 100～160 cm 貫通"],
+        ["一樓","外廳","北櫃東向開放格","northOpenCabinet","六格，中段離地 100～160 cm 貫通"],
         ["一樓","外廳","南側格柵鞋櫃","southCab","整組，櫃頂上方留空"],
         ["一樓","客廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
@@ -3725,7 +3718,7 @@ function populateSizeCatalog(){
         recordFurniture(floor,room,name,groups.find(group=>group.key===key).b,note);
     }
     recordFurniture("一樓","外廳","窗下矮櫃與軟墊",
-        geometryBounds(layer("livingEntrySeat").slice(2),data.polygons.livingEntrySeat),"改造後");
+        geometryBounds(layer("livingEntrySeat").slice(1),data.polygons.livingEntrySeat),"改造後");
 
     for(const [kind,rows,unit,digits] of [["room",roomSizes,1,2],["furniture",furnitureSizes,100,1]]){
         const tables=$(kind+"-size-tables");
@@ -5270,6 +5263,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=4882189d35999bf7" defer></script>
+    <script src="./check-version.js?v=5668ec73af4635b7" defer></script>
 </body>
 </html>

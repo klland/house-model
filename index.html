@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="99dad09ae0bd8168">
+    <meta name="model-revision" content="defd7e7e540aaf2e">
 </head>
 <body>
 <header class="shell-header">
@@ -3251,6 +3251,17 @@ function buildSecondFloor(data){
         box(shoeCabinet,bayWest+.025,bayFront+.045,nicheTop-.007,
             arcCenter[0]-.015,bayFront+.057,nicheTop,[250,224,176,6]);
 
+        const cabinetCream=[245,229,200], cabinetCreamBody=[235,217,187];
+        for(const key of ["northCab","northOpenCabinet","southCab"]){
+            for(const part of data.layers[key]){
+                if(part.slice(6,10).join(",")==="237,233,223,0")part.splice(6,3,...cabinetCream);
+                if(part.slice(6,10).join(",")==="227,222,210,0")part.splice(6,3,...cabinetCreamBody);
+            }
+            for(const part of data.polygons[key]??[]){
+                if(part[5]===0&&part[3].join(",")==="237,233,223")part[3]=cabinetCream;
+            }
+        }
+
         // Run the diagonal to the seam between the shoe cabinet and its rounded end.
         const tileEdge=bayWest, tileBorder=.009;
         const tileWest=wallPlane+windowFrameDepth/2;
@@ -5159,6 +5170,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=99dad09ae0bd8168" defer></script>
+    <script src="./check-version.js?v=defd7e7e540aaf2e" defer></script>
 </body>
 </html>

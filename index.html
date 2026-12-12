@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="99d10e62dfc16cda">
+    <meta name="model-revision" content="4882189d35999bf7">
 </head>
 <body>
 <header class="shell-header">
@@ -3213,6 +3213,12 @@ function buildSecondFloor(data){
         const northCabinet=geometryBounds(data.layers.northCab,data.polygons.northCab??[]);
         const [,cabNorth,,cabWest,cabSouth,cabTop]=northCabinet;
         const eastCabinetDepth=.30, cabEast=cabWest+eastCabinetDepth;
+        // Trim the sill beneath the east-facing cabinet to the same front edge.
+        const seatBase=data.layers[windowSeat][0];
+        const eastCabinetBase=[...seatBase];
+        eastCabinetBase[3]=cabEast;
+        eastCabinetBase[4]=seatBase[1]=cabSouth;
+        data.layers[windowSeat].splice(1,0,eastCabinetBase);
         const cabBottom=winSill, board=.018;
         const shell=[237,233,223,0], shelves=[188,163,134,2];
         data.layers[northOpenCabinet]=[];
@@ -3719,7 +3725,7 @@ function populateSizeCatalog(){
         recordFurniture(floor,room,name,groups.find(group=>group.key===key).b,note);
     }
     recordFurniture("一樓","外廳","窗下矮櫃與軟墊",
-        geometryBounds(layer("livingEntrySeat").slice(1),data.polygons.livingEntrySeat),"改造後");
+        geometryBounds(layer("livingEntrySeat").slice(2),data.polygons.livingEntrySeat),"改造後");
 
     for(const [kind,rows,unit,digits] of [["room",roomSizes,1,2],["furniture",furnitureSizes,100,1]]){
         const tables=$(kind+"-size-tables");
@@ -5264,6 +5270,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=99d10e62dfc16cda" defer></script>
+    <script src="./check-version.js?v=4882189d35999bf7" defer></script>
 </body>
 </html>

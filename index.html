@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="c6fd630f5fea3f21">
+    <meta name="model-revision" content="f0cbcab6a5abdb6c">
 </head>
 <body>
 <header class="shell-header">
@@ -3431,6 +3431,28 @@ function shortenWestEnd(model,upper){
     return {groundX,frontTrim};
 }
 
+// Blend the short wall-side trim into the entry finish above the canopy.
+for(const trim of data.layers.groundTrim){
+    if(trim[1]===4.951&&trim[2]===3.46)trim.splice(6,4,...entryConcreteCoating);
+}
+const canopyFrame=[70,75,73];
+const canopyRoof=[202,201,195];
+for(const member of data.layers.newCanopy)member.splice(6,3,...canopyFrame);
+const canopyPanels=data.polygons.newCanopy;
+for(let i=0;i<canopyPanels.length;i++){
+    const panel=canopyPanels[i];
+    if(panel[5]===17){
+        // Retain the panel divisions as fine seams in the smooth metal finish.
+        if(canopyPanels[i+1]?.[5]===17){
+            const seam=(panel[2]+canopyPanels[i+1][1])/2;
+            panel[2]=seam-.001;
+            canopyPanels[i+1][1]=seam+.001;
+        }
+        panel[3]=canopyRoof;
+        panel[5]=0;
+    }else panel[3]=canopyFrame;
+}
+
 const $=(id)=>document.getElementById(id);
 $("inner-label").querySelector("span").textContent="4.80 × "+data.designDimensions.livingRoomDepth.toFixed(2)+" m";
 const canvas=$("scene"), stage=$("stage"), section=$("section"), objectMenu=$("object");
@@ -5099,6 +5121,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=c6fd630f5fea3f21" defer></script>
+    <script src="./check-version.js?v=f0cbcab6a5abdb6c" defer></script>
 </body>
 </html>

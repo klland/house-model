@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="f0cbcab6a5abdb6c">
+    <meta name="model-revision" content="5febe39a9a619e36">
 </head>
 <body>
 <header class="shell-header">
@@ -3123,7 +3123,13 @@ function buildSecondFloor(data){
         const sideCabinetTop=2.40;
         const originalNorthCountertop=.919, originalNorthLowerDoorTop=.887;
         const northCountertopLift=1.00-originalNorthCountertop;
+        const northCabinetDepth=.50, shoeCabinetDepth=.40;
         for(const key of ["northCab","southCab"]){
+            const isNorth=key==="northCab";
+            const [ ,yMin,,,yMax]=geometryBounds(data.layers[key],data.polygons[key]??[]);
+            const back=isNorth?yMin:yMax;
+            const depth=isNorth?northCabinetDepth:shoeCabinetDepth;
+            const fitDepth=y=>back+(y-back)*depth/(yMax-yMin);
             const fitCabinet=key==="northCab"
                 ?x=>westInside+(fitHall(x)-westInside)*northCabinetScale
                 :fitShoeCabinet;
@@ -3138,14 +3144,16 @@ function buildSecondFloor(data){
             };
             for(const b of data.layers[key]){
                 for(const i of [0,3])b[i]=fitCabinet(b[i]);
+                for(const i of [1,4])b[i]=fitDepth(b[i]);
                 for(const i of [2,5])b[i]=fitCabinetHeight(b[i]);
             }
             data.polygons[key]=(data.polygons[key]??[]).map(([points,a,b,color,axis,pattern])=>{
-                if(axis==="x")return [points.map(([y,z])=>[y,fitCabinetHeight(z)]),
+                if(axis==="x")return [points.map(([y,z])=>[fitDepth(y),fitCabinetHeight(z)]),
                     fitCabinet(a),fitCabinet(b),color,axis,pattern];
-                const outline=points.map(([x,...rest])=>[fitCabinet(x),...rest]);
+                const outline=points.map(([x,y,z])=>axis==="y"?[fitCabinet(x),y]:
+                    axis==="surface"?[fitCabinet(x),fitDepth(y),z]:[fitCabinet(x),fitDepth(y)]);
                 if(axis==="z")return [outline,fitCabinetHeight(a),fitCabinetHeight(b),color,axis,pattern];
-                return [outline,a,b,color,axis,pattern];
+                return [outline,axis==="y"?fitDepth(a):a,axis==="y"?fitDepth(b):b,color,axis,pattern];
             });
         }
         // Add a separate cabinet at the north end of the low cabinet, open toward the living room.
@@ -3158,7 +3166,7 @@ function buildSecondFloor(data){
         data.interiorVariants.after.push(northOpenCabinet);
         data.interiorVariants.names[northOpenCabinet]="北櫃東向開放格";
         box(northOpenCabinet,cabWest,cabNorth,cabBottom,cabWest+board,cabSouth-board,cabTop,shelves);
-        box(northOpenCabinet,cabWest-.002,cabSouth-board,cabBottom,cabWest+board,cabSouth+.001,cabTop,shell);
+        box(northOpenCabinet,cabWest-.002,cabSouth-board,cabBottom,cabWest+board,cabSouth,cabTop,shell);
         for(const y of [cabNorth,cabSouth-board]){
             box(northOpenCabinet,cabWest+board,y,cabBottom,cabEast,y+board,cabTop,shell);
         }
@@ -3194,7 +3202,7 @@ function buildSecondFloor(data){
 
         // Continue the shoe cabinet into the former bench with a rounded aisle-side end.
         const bayWest=fitHall(extendedShoeCabinetEast), bayEast=fitHall(3.055);
-        const bayFront=4.436, bayBack=4.835, cornerRadius=.105;
+        const bayBack=4.835, bayFront=bayBack-shoeCabinetDepth, cornerRadius=.105;
         const nicheBottom=1.05, nicheTop=1.43, endBoard=.018;
         const bayWood=[188,163,134,2], nicheBack=[204,177,147,2], bayWhite=[237,233,223,0];
         const arcCenter=[bayEast-cornerRadius,bayFront+cornerRadius];
@@ -3211,18 +3219,15 @@ function buildSecondFloor(data){
         box(shoeCabinet,bayWest+.025,bayFront+.045,nicheTop-.007,
             arcCenter[0]-.015,bayFront+.057,nicheTop,[250,224,176,6]);
 
-        // The third shoe-cabinet door ends at this panel seam, measured from the entry.
-        const tileEdge=fitShoeCabinet(1.37465), tileRadius=1.15, tileBorder=.009;
+        // Run the diagonal to the seam between the shoe cabinet and its rounded end.
+        const tileEdge=bayWest, tileBorder=.009;
         const tileWest=wallPlane+windowFrameDepth/2;
+        const chamfer=bayFront-tileEdge;
         function tileFootprint(inset){
-            const radius=tileRadius-inset;
-            const cx=tileEdge-tileRadius, cy=doorLeft+tileRadius;
-            const arc=Array.from({length:28},(_,i)=>{
-                const angle=i*Math.PI/54;
-                return [cx+radius*Math.sin(angle),cy-radius*Math.cos(angle)];
-            });
-            return [[tileWest,doorLeft+inset],...arc,
-                [tileEdge-inset,bayBack-inset],[tileWest,bayBack-inset]];
+            const north=doorLeft+inset, east=tileEdge-inset;
+            const diagonal=chamfer+inset*Math.SQRT2, south=bayBack-inset;
+            return [[tileWest,north],[north-diagonal,north],[east,diagonal+east],
+                [east,south],[tileWest,south]];
         }
         const [, ,sample]=data.polygons.entry;
         const [border,grout]=data.polygons.entry;
@@ -5121,6 +5126,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=f0cbcab6a5abdb6c" defer></script>
+    <script src="./check-version.js?v=5febe39a9a619e36" defer></script>
 </body>
 </html>

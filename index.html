@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="1cac6100344b58e7">
+    <meta name="model-revision" content="b60fb4c9297ac184">
 </head>
 <body>
 <header class="shell-header">
@@ -3197,16 +3197,27 @@ function buildSecondFloor(data){
         data.layers[northOpenCabinet]=[];
         data.interiorVariants.after.push(northOpenCabinet);
         data.interiorVariants.names[northOpenCabinet]="北櫃東向開放格";
-        const openingBottom=1.00, lowerCap=openingBottom-board;
+        const openingBottom=1.00;
+        const northPanels=data.layers.northCab.filter(b=>b[6]===237&&b[7]===233&&b[8]===223);
+        const doorFace=Math.max(...northPanels.map(b=>b[4]));
+        const endDoor=Math.max(...northPanels.map(b=>b[3]));
+        const topLip=data.layers.northCab.find(b=>Math.abs(b[2]-northOpeningTop)<1e-8&&b[9]===2);
+        const counter=data.layers.northCab.find(b=>b[5]===openingBottom&&b[4]===cabSouth);
+        const openingBack=data.layers.northCab.find(b=>b[2]<openingBottom&&b[5]>northOpeningTop&&b[9]===2);
+        const openingWood=counter.slice(6,10);
         box(northOpenCabinet,cabWest+board,cabNorth,cabBottom,cabEast,cabNorth+board,cabTop,shell);
-        for(const [bottom,top] of [[cabBottom,openingBottom],[northOpeningTop,cabTop]]){
-            box(northOpenCabinet,cabWest,cabNorth,bottom,cabWest+board,cabSouth-board,top,shelves);
-            box(northOpenCabinet,cabWest-.002,cabSouth-board,bottom,cabEast,cabSouth,top,shell);
+        for(const [bottom,top] of [[cabBottom,counter[2]],[topLip[5],cabTop]]){
+            box(northOpenCabinet,cabWest,cabNorth,bottom,cabWest+board,doorFace-board,top,shelves);
+            box(northOpenCabinet,endDoor,doorFace-board,bottom,cabEast,doorFace,top,shell);
         }
-        const upperPitch=(cabTop-board-northOpeningTop)/3;
-        for(const z of [cabBottom,(cabBottom+lowerCap)/2,lowerCap,northOpeningTop,
-            northOpeningTop+upperPitch,northOpeningTop+2*upperPitch,cabTop-board]){
-            box(northOpenCabinet,cabWest,cabNorth+board,z,cabEast,cabSouth-board,z+board,
+        // Carry the existing wood faces across the joint at their original depths.
+        box(northOpenCabinet,cabWest,cabNorth,openingBottom,cabEast,openingBack[4],northOpeningTop,openingWood);
+        box(northOpenCabinet,cabWest,cabNorth,counter[2],cabEast,cabSouth,openingBottom,openingWood);
+        box(northOpenCabinet,cabWest,cabNorth,northOpeningTop,cabEast,topLip[4],topLip[5],openingWood);
+        const upperPitch=(cabTop-board-topLip[5])/3;
+        for(const z of [cabBottom,(cabBottom+counter[2])/2,topLip[5]+upperPitch,
+            topLip[5]+2*upperPitch,cabTop-board]){
+            box(northOpenCabinet,cabWest,cabNorth+board,z,cabEast,doorFace-board,z+board,
                 z===cabTop-board?shell:shelves);
         }
 
@@ -5171,6 +5182,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=1cac6100344b58e7" defer></script>
+    <script src="./check-version.js?v=b60fb4c9297ac184" defer></script>
 </body>
 </html>

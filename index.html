@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="a71b092f58d9620e">
+    <meta name="model-revision" content="874eb39d26fd63b1">
 </head>
 <body>
 <header class="shell-header">
@@ -3041,7 +3041,7 @@ function buildSecondFloor(data){
         data.layers[windowSeat]=[];
         data.polygons[windowSeat]=[];
         data.interiorVariants.after.push(windowSeat);
-        data.interiorVariants.names[windowSeat]="原矮牆、外廳矮櫃與軟坐墊";
+        data.interiorVariants.names[windowSeat]="原矮牆與外廳矮櫃";
         box(beforeDivider,sideEnd,winLeft,0,dividerEnd,winRight,winSill,entryPaint);
         box(windowSeat,sideEnd,cabinetNorth,0,dividerEnd,winRight,winSill,entryPaint);
         box(beforeDivider,sideEnd,winLeft,winHead,dividerEnd,winRight,beamSill,entryPaint);
@@ -3074,9 +3074,6 @@ function buildSecondFloor(data){
             const pull=i%2===0?left+.042:right-.042;
             box(windowSeat,front-.001,pull-.008,doorTop-.128,front,pull+.008,doorTop-.035,pullFinish);
         }
-        const cushionTop=winSill+.045;
-        const cushion=rounded(cabinetFront+.003,cabinetNorth+.012,dividerEnd-.003,cabinetSouth-.012,.016,cushionTop);
-        extrude(windowSeat,cushion,winSill,cushionTop,[183,171,155,4]);
         const insidePlane=(sideEnd+dividerEnd)/2;
         const oldWindow=fixedWindow(beforeDivider,"y",winLeft,winRight,insidePlane,winSill,winHead,true);
         oldWindow(winLeft+.043,winRight-.043,2.176,2.224,gray);
@@ -3106,8 +3103,8 @@ function buildSecondFloor(data){
         data.layers.entryTileBands=[];
         const finishBand="entryTileBands", paintDepth=.001;
         // Fill the shallow wall returns where the living room meets the high windows.
-        box(finishBand,sideEnd,-.03,0,sideWallEnd,0,finishedCeiling,entryPaint);
-        box(finishBand,sideEnd,4.80,0,sideWallEnd,4.835,finishedCeiling,entryPaint);
+        box(finishBand,sideEnd,-.03,0,sideWallEnd,0,3.60,entryPaint);
+        box(finishBand,sideEnd,4.80,0,sideWallEnd,4.835,3.60,entryPaint);
         box(finishBand,westInside,-.03,beamSill-paintDepth,frontBeamInside,4.835,beamSill,entryPaint);
         for(const [lo,hi,faceStart] of [[-.03,northJamb,northJamb],[southJamb,4.835,southJamb-paintDepth]]){
             box(finishBand,sideStart,lo,0,sideStart+paintDepth,hi,entryCeiling,entryPaint);
@@ -3161,22 +3158,25 @@ function buildSecondFloor(data){
                 return [outline,a,b,color,axis,pattern];
             });
         }
-        // Add a separate cabinet over the north end of the cushion, open toward the living room.
+        // Add a separate cabinet at the north end of the low cabinet, open toward the living room.
         const northOpenCabinet="northOpenCabinet";
         const northCabinet=geometryBounds(data.layers.northCab,data.polygons.northCab??[]);
         const [cabWest,cabNorth,cabEast,cabSouth]=[northCabinet[3],northCabinet[1],dividerEnd-.003,northCabinet[4]];
-        const cabBottom=cushionTop+.015, cabTop=northCabinet[5], board=.018;
+        const cabBottom=winSill, cabTop=northCabinet[5], board=.018;
         const shell=[237,233,223,0], shelves=[188,163,134,2];
         data.layers[northOpenCabinet]=[];
         data.interiorVariants.after.push(northOpenCabinet);
         data.interiorVariants.names[northOpenCabinet]="北櫃東向開放格";
-        box(northOpenCabinet,cabWest,cabNorth,cabBottom,cabWest+board,cabSouth,cabTop,shelves);
+        box(northOpenCabinet,cabWest,cabNorth,cabBottom,cabWest+board,cabSouth-board,cabTop,shelves);
+        box(northOpenCabinet,cabWest-.002,cabSouth-board,cabBottom,cabWest+board,cabSouth+.001,cabTop,shell);
         for(const y of [cabNorth,cabSouth-board]){
             box(northOpenCabinet,cabWest+board,y,cabBottom,cabEast,y+board,cabTop,shell);
         }
-        for(const z of [cabBottom,1.00,1.50,1.95,cabTop-board]){
+        const shelfPitch=(cabTop-cabBottom-board)/6;
+        for(let level=0;level<=6;level++){
+            const z=cabBottom+level*shelfPitch;
             box(northOpenCabinet,cabWest+board,cabNorth+board,z,cabEast,cabSouth-board,z+board,
-                z===cabTop-board?shell:shelves);
+                level===6?shell:shelves);
         }
 
         // The open coat bay shares the shoe cabinet's height and meets it at the bench.
@@ -3571,7 +3571,7 @@ function populateSizeCatalog(){
     }
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","櫃頂上方留空"],
-        ["一樓","外廳","北櫃東向開放格","northOpenCabinet","軟墊上方，朝客廳開放"],
+        ["一樓","外廳","北櫃東向開放格","northOpenCabinet","六格，朝客廳開放"],
         ["一樓","外廳","南側鞋櫃、掛衣區與穿鞋座","southCab","整組，櫃頂上方留空"],
         ["一樓","外廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
@@ -3582,7 +3582,7 @@ function populateSizeCatalog(){
     ]){
         recordFurniture(floor,room,name,groups.find(group=>group.key===key).b,note);
     }
-    recordFurniture("一樓","外廳","窗下矮櫃與坐墊",
+    recordFurniture("一樓","外廳","窗下矮櫃",
         geometryBounds(layer("livingEntrySeat").slice(1),data.polygons.livingEntrySeat),"改造後");
 
     for(const [kind,rows,unit,digits] of [["room",roomSizes,1,2],["furniture",furnitureSizes,100,1]]){
@@ -5094,6 +5094,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=a71b092f58d9620e" defer></script>
+    <script src="./check-version.js?v=874eb39d26fd63b1" defer></script>
 </body>
 </html>

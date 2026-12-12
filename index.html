@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="5febe39a9a619e36">
+    <meta name="model-revision" content="b131f2abf853bfae">
 </head>
 <body>
 <header class="shell-header">
@@ -3222,11 +3222,12 @@ function buildSecondFloor(data){
         // Run the diagonal to the seam between the shoe cabinet and its rounded end.
         const tileEdge=bayWest, tileBorder=.009;
         const tileWest=wallPlane+windowFrameDepth/2;
-        const chamfer=bayFront-tileEdge;
+        // Match the 60-degree edge of the hexagonal tiles.
+        const chamferSlope=Math.sqrt(3), chamfer=bayFront-chamferSlope*tileEdge;
         function tileFootprint(inset){
             const north=doorLeft+inset, east=tileEdge-inset;
-            const diagonal=chamfer+inset*Math.SQRT2, south=bayBack-inset;
-            return [[tileWest,north],[north-diagonal,north],[east,diagonal+east],
+            const diagonal=chamfer+inset*Math.hypot(1,chamferSlope), south=bayBack-inset;
+            return [[tileWest,north],[(north-diagonal)/chamferSlope,north],[east,diagonal+chamferSlope*east],
                 [east,south],[tileWest,south]];
         }
         const [, ,sample]=data.polygons.entry;
@@ -5126,6 +5127,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=5febe39a9a619e36" defer></script>
+    <script src="./check-version.js?v=b131f2abf853bfae" defer></script>
 </body>
 </html>

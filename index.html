@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="b60fb4c9297ac184">
+    <meta name="model-revision" content="54514f27571f0cce">
 </head>
 <body>
 <header class="shell-header">
@@ -3120,6 +3120,8 @@ function buildSecondFloor(data){
         data.layers[shoeCabinet]=data.layers[shoeCabinet].filter(b=>b[0]<=shoeCabinetEast);
         data.polygons[shoeCabinet]=data.polygons[shoeCabinet].filter(([points])=>
             points.every(([x])=>x<=shoeCabinetEast));
+        const shoeDoorFaces=data.layers[shoeCabinet].filter(b=>b[1]===4.436&&b[4]===4.47);
+        const shoeDoorSeams=data.layers[shoeCabinet].filter(b=>b[1]===4.434&&b[4]===4.437);
         const sideCabinetTop=2.40;
         const originalNorthCountertop=.919, originalNorthLowerDoorTop=.887;
         const northCountertopLift=1.00-originalNorthCountertop;
@@ -3243,6 +3245,34 @@ function buildSecondFloor(data){
         const cushionTop=winSill+.045;
         const cushion=seatOutline(cabSouth+.012,dividerEnd-.003,.012);
         extrude(windowSeat,cushion,winSill,cushionTop,[183,171,155,4]);
+
+        // Replace the split faces with four full-height framed timber grille doors.
+        const oldShoeFaces=new Set([...shoeDoorFaces,...shoeDoorSeams]);
+        data.layers[shoeCabinet]=data.layers[shoeCabinet].filter(b=>!oldShoeFaces.has(b));
+        const grilleBottom=Math.min(...shoeDoorFaces.map(b=>b[2]));
+        const grilleTop=Math.max(...shoeDoorFaces.map(b=>b[5]));
+        const doorFront=Math.min(...shoeDoorSeams.map(b=>b[1]));
+        const doorBack=Math.max(...shoeDoorFaces.map(b=>b[4]));
+        const doorEdges=[Math.min(...shoeDoorFaces.map(b=>b[0])),
+            ...shoeDoorSeams.filter(b=>b[2]<1).map(b=>(b[0]+b[3])/2).sort((a,b)=>a-b),
+            Math.max(...shoeDoorFaces.map(b=>b[3]))];
+        const grilleWood=[195,164,130,53], grilleFrame=[56,49,43,0];
+        const grilleRail=.012, doorGap=.004;
+        for(let door=0;door<doorEdges.length-1;door++){
+            const left=doorEdges[door]+doorGap/2, right=doorEdges[door+1]-doorGap/2;
+            for(const x of [left,right-grilleRail]){
+                box(shoeCabinet,x,doorFront+.007,grilleBottom,x+grilleRail,doorBack,grilleTop,grilleFrame);
+            }
+            for(const z of [grilleBottom,grilleTop-grilleRail]){
+                box(shoeCabinet,left+grilleRail,doorFront+.007,z,right-grilleRail,doorBack,z+grilleRail,grilleFrame);
+            }
+            const clearWidth=right-left-2*grilleRail;
+            const slatCount=Math.round(clearWidth/.022), pitch=clearWidth/slatCount;
+            for(let slat=0;slat<slatCount;slat++){
+                const x=left+grilleRail+(slat+.24)*pitch;
+                box(shoeCabinet,x,doorFront,grilleBottom+.006,x+pitch*.52,doorFront+.013,grilleTop-.006,grilleWood);
+            }
+        }
 
         // Continue the shoe cabinet into the former bench with a rounded aisle-side end.
         const bayWest=fitHall(extendedShoeCabinetEast), bayEast=fitHall(3.055);
@@ -5182,6 +5212,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=b60fb4c9297ac184" defer></script>
+    <script src="./check-version.js?v=54514f27571f0cce" defer></script>
 </body>
 </html>

@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="fa98fb1010dc52a8">
+    <meta name="model-revision" content="6b9b5b2e297fafb8">
 </head>
 <body>
 <header class="shell-header">
@@ -3536,6 +3536,33 @@ for(const trim of data.layers.groundTrim){
     if(trim[1]===4.951&&trim[2]===3.46)trim.splice(6,4,...entryConcreteCoating);
 }
 
+// Align the exposed south facade trims after removing the walkway canopy.
+const previousSouthTrim=[];
+for(const key of ["upperSide","sideSkin"]){
+    data.layers[key]=data.layers[key].filter(box=>{
+        const [,y0,z0,,,z1]=box;
+        if(y0<4.87||z1-z0>.03||![3.56,3.655,4.44,4.46].includes(z0))return true;
+        previousSouthTrim.push(box);
+        return false;
+    });
+}
+const entryFascia=data.layers.existingEaves.find(box=>box[1]===5.028&&box[2]===3.593&&box[3]===3.2);
+const southTrimSurface=[5.028,5.05];
+const southTrim=(x0,x1,z0,z1,finish)=>
+    [x0,southTrimSurface[0],z0,x1,southTrimSurface[1],z1,...finish,0,0];
+const sillTrims=previousSouthTrim.filter(box=>box[2]===4.46);
+const frontSill=previousSouthTrim.find(box=>box[2]===4.44);
+data.layers.southFacadeTrim=[
+    ...sillTrims.map((box,index)=>southTrim(index===0?frontSill[0]:box[0],box[3],4.46,4.483,box.slice(6,9))),
+    ...[[entryFascia[3],12.725],[13.555,18.12]].map(([x0,x1])=>
+        southTrim(x0,x1,entryFascia[2],3.619,entryFascia.slice(6,9)))
+];
+data.layers.southFacadeTrimActual=previousSouthTrim;
+data.exteriorLayers.southFacadeTrim="南側外牆收邊";
+data.exteriorLayers.southFacadeTrimActual="南側外牆原有收邊";
+data.exteriorVariants.design.push("southFacadeTrim");
+data.exteriorVariants.actual.push("southFacadeTrimActual");
+
 const $=(id)=>document.getElementById(id);
 $("inner-label").querySelector("span").textContent="4.80 × "+data.designDimensions.livingRoomDepth.toFixed(2)+" m";
 const canvas=$("scene"), stage=$("stage"), section=$("section"), objectMenu=$("object");
@@ -4320,7 +4347,7 @@ function styleFor(g,eye){
     const westPorchView=!cutAway&&upstairsView&&eye[0]<upstairs.westBedroom.roomEast+.75&&eye[2]<third.floor;
     if(westPorchView&&["upperFront","upperTile","upperTileActual","balcony","exteriorSite"].includes(key))return "full";
     const balconyContext=balconyView&&["rearCanopy","rearCanopyRoof","rearWing","rearGap","sideWindows","upperSide",
-        "thirdStory","exteriorSite","sideSkin","coveredWalk","southWalkActual"].includes(key);
+        "thirdStory","exteriorSite","sideSkin","coveredWalk","southWalkActual","southFacadeTrim","southFacadeTrimActual"].includes(key);
     if(data.exteriorLayers[key]&&(cutAway||(!exteriorView&&!balconyContext&&!["westRollers","westShutterLeaf","livingEntryTilesActual"].includes(key))))return "hidden";
     if(exteriorView&&Object.hasOwn(data.rearInterior,key))return "hidden";
     if(key==="roomReserve"&&!cutAway)return "hidden";
@@ -5245,6 +5272,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=fa98fb1010dc52a8" defer></script>
+    <script src="./check-version.js?v=6b9b5b2e297fafb8" defer></script>
 </body>
 </html>

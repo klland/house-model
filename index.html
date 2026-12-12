@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="6b9b5b2e297fafb8">
+    <meta name="model-revision" content="5668ec73af4635b7">
 </head>
 <body>
 <header class="shell-header">
@@ -226,7 +226,7 @@ canvas.moving{cursor:move}
                 <option value="">查看細節</option>
                 <option value="mirror">客廳｜全身鏡</option>
                 <option value="pegboard">外廳｜雙排掛衣架</option>
-                <option value="coat">玄關｜斜角鞋櫃與置物檯</option>
+                <option value="coat">玄關｜格柵鞋櫃</option>
                 <option value="floor-finish">地板比較｜外廳與玄關</option>
             </select>
         </div>
@@ -343,7 +343,7 @@ canvas.moving{cursor:move}
                             <dt>側面柱間</dt><dd>2.50 m</dd>
                             <dt>外廳天花板（改造後）</dt><dd>3.17 m</dd>
                         </dl>
-                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關六角地磚沿用原有配色。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
+                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關使用淺米白六角地磚。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
                         <p class="note" id="view-note" hidden></p>
                         <button id="export" type="button">下載 GLB 模型</button>
                     </div>
@@ -3292,16 +3292,6 @@ function buildSecondFloor(data){
             }
         }
 
-        // Finish the low end cabinet with a straight 45-degree cut at the aisle.
-        const bayWest=fitHall(extendedShoeCabinetEast), bayEast=fitHall(3.055);
-        const bayBack=4.835, bayFront=bayBack-shoeCabinetDepth, chamferWidth=.105;
-        const bayTop=1.05, bayWood=[188,163,134,2], nicheBack=[204,177,147,2];
-        const bayOutline=[[bayWest,bayFront],[bayEast-chamferWidth,bayFront],
-            [bayEast,bayFront+chamferWidth],[bayEast,bayBack],[bayWest,bayBack]];
-        box(shoeCabinet,bayWest+.025,4.70,0,bayEast-.035,bayBack,.1824,[145,122,100,2]);
-        extrude(shoeCabinet,bayOutline,.1824,bayTop,bayWood);
-        box(shoeCabinet,bayWest,bayBack-.018,bayTop,bayEast,bayBack,1.43,nicheBack);
-
         const cabinetGray=[222,222,219], cabinetGrayBody=[212,212,208];
         for(const key of ["northCab","northOpenCabinet","southCab"]){
             for(const part of data.layers[key]){
@@ -3313,14 +3303,15 @@ function buildSecondFloor(data){
             }
         }
 
-        // Run the diagonal to the seam between the shoe cabinet and its chamfered end.
-        const tileEdge=bayWest, tileBorder=.009;
+        // Keep the diagonal aligned with the end of the shoe cabinet.
+        const tileEdge=fitHall(extendedShoeCabinetEast), tileBorder=.009;
+        const tileSouth=4.835, tileFront=tileSouth-shoeCabinetDepth;
         const tileWest=wallPlane+windowFrameDepth/2;
         // Match the 60-degree edge of the hexagonal tiles.
-        const chamferSlope=Math.sqrt(3), chamfer=bayFront-chamferSlope*tileEdge;
+        const chamferSlope=Math.sqrt(3), chamfer=tileFront-chamferSlope*tileEdge;
         function tileFootprint(inset){
             const north=doorLeft+inset, east=tileEdge-inset;
-            const diagonal=chamfer+inset*Math.hypot(1,chamferSlope), south=bayBack-inset;
+            const diagonal=chamfer+inset*Math.hypot(1,chamferSlope), south=tileSouth-inset;
             return [[tileWest,north],[(north-diagonal)/chamferSlope,north],[east,diagonal+chamferSlope*east],
                 [east,south],[tileWest,south]];
         }
@@ -3345,15 +3336,15 @@ function buildSecondFloor(data){
             },points);
         }
         data.polygons.entry=[
-            [tileFootprint(0),...border.slice(1)],
-            [tileOutline,...grout.slice(1)]
+            [tileFootprint(0),border[1],border[2],[200,192,177],border[4],border[5]],
+            [tileOutline,grout[1],grout[2],[215,209,196],grout[4],grout[5]]
         ];
-        const tileColors=[[200,185,163],[197,182,159],[183,166,141],[192,173,149]];
+        const tileColors=[[232,226,213],[228,222,209],[223,217,204],[230,224,211]];
         const hexRadius=.1615, columnPitch=.246, rowPitch=.28405;
         for(let column=0;tileWest+column*columnPitch<=tileEdge+hexRadius;column++){
             const x=tileWest+column*columnPitch;
             const firstY=doorLeft+(column%2)*rowPitch/2;
-            for(let row=0;firstY+row*rowPitch<=bayBack+hexRadius;row++){
+            for(let row=0;firstY+row*rowPitch<=tileSouth+hexRadius;row++){
                 const y=firstY+row*rowPitch;
                 const hexagon=Array.from({length:6},(_,i)=>{
                     const angle=i*Math.PI/3;
@@ -3389,7 +3380,7 @@ function buildSecondFloor(data){
         data.cameras.push(
             {name:"客廳｜柱面全身鏡",detailView:"mirror",eye:[dividerEnd+1.35,3.96,1.55],target:[dividerEnd,pillarCenter,.94],fov:94},
             {name:"外廳｜柱面雙排掛衣架",detailView:"pegboard",eye:[sideEnd-1.35,3.80,1.65],target:[sideEnd,pillarCenter,1.60],fov:65},
-            {name:"玄關｜斜角鞋櫃與置物檯",detailView:"coat",eye:[bayWest-.34,2.62,1.56],target:[(bayWest+bayEast)/2,4.66,1.24],fov:106}
+            {name:"玄關｜格柵鞋櫃",detailView:"coat",eye:[tileEdge-.34,2.62,1.56],target:[tileEdge-.22,4.66,1.24],fov:106}
         );
         Object.assign(data.designDimensions,{
             westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
@@ -3611,7 +3602,7 @@ const roomBounds={
     客廳:[data.designDimensions.measuredEntry.livingWallEnd+.08,7.94,.06,4.74],廚房:[14.03,17.97,.033,4.77],
     二樓書房:upstairs.studyBounds
 };
-const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"連續木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側鞋櫃、掛衣區與固定穿鞋座",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"圓弧六角磚玄關"};
+const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"連續木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側格柵鞋櫃",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"淺米白六角磚玄關"};
 names.firstFacadeWindows="一樓外牆窗戶";
 const existingWallSource={beforeNorth:"north",beforeSouth:"south",beforeFacadeWindows:"firstFacadeWindows"};
 for(const [key,source] of Object.entries(existingWallSource))names[key]=names[source];
@@ -3716,7 +3707,7 @@ function populateSizeCatalog(){
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","左兩格上下連接，開放區離地 100～160 cm"],
         ["一樓","外廳","北櫃東向開放格","northOpenCabinet","六格，中段離地 100～160 cm 貫通"],
-        ["一樓","外廳","南側鞋櫃與斜角置物檯","southCab","整組，櫃頂上方留空"],
+        ["一樓","外廳","南側格柵鞋櫃","southCab","整組，櫃頂上方留空"],
         ["一樓","客廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
         ["一樓","外廳","柱面雙排掛衣架","livingEntryPegboard","改造後"],
@@ -5272,6 +5263,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=6b9b5b2e297fafb8" defer></script>
+    <script src="./check-version.js?v=5668ec73af4635b7" defer></script>
 </body>
 </html>

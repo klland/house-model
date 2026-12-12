@@ -47,6 +47,15 @@ canvas.moving{cursor:move}
     border:1px solid #ffffff90;border-radius:8px;background:#fcfcf6ed;pointer-events:none;
     font-size:12px;line-height:1.45;color:#35493d
 }
+.floor-finish{
+    position:absolute;left:max(13px,env(safe-area-inset-left));bottom:max(13px,env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:7px;padding:4px 5px 4px 10px;
+    border:1px solid #ffffff90;border-radius:9px;background:#fcfcf6ed;font-size:13px
+}
+.floor-finish select{min-height:34px;padding-block:4px}
+@media(any-pointer:coarse){
+    .stage:has(.walk-controls:not([hidden])) .floor-finish{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 100px)}
+}
 .zoom{position:absolute;right:13px;bottom:13px;display:flex;gap:4px}
 .zoom button{min-width:42px;padding:0;font-size:19px;background:#fcfcf6ed}
 .caption{display:flex;align-items:center;min-height:39px;padding:8px 14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5}
@@ -166,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="5bbb161b13d77b66">
+    <meta name="model-revision" content="691e71d3783a10cd">
 </head>
 <body>
 <header class="shell-header">
@@ -218,6 +227,7 @@ canvas.moving{cursor:move}
                 <option value="mirror">客廳｜全身鏡</option>
                 <option value="pegboard">外廳｜雙排掛衣架</option>
                 <option value="coat">玄關｜斜角鞋櫃與置物檯</option>
+                <option value="floor-finish">地板比較｜外廳與玄關</option>
             </select>
         </div>
         <div class="stage" id="stage">
@@ -234,6 +244,13 @@ canvas.moving{cursor:move}
             </div>
             <div class="label" id="outer-label">外廳 <span>柱間 2.50 m</span></div>
             <div class="label" id="inner-label">客廳 <span></span></div>
+            <label class="floor-finish"><span>木地板</span>
+                <select id="floor-finish" aria-label="木地板款式">
+                    <option value="original">原本木地板</option>
+                    <option value="407">407 北歐秋楓</option>
+                    <option value="405">405 北歐白橡</option>
+                </select>
+            </label>
             <div class="zoom"><button type="button" id="smaller" aria-label="縮小">−</button><button type="button" id="larger" aria-label="放大">＋</button></div>
             <div id="error" role="alert" hidden>目前的瀏覽器無法顯示 3D。仍可按「下載目前配置為 GLB」。</div>
             <div class="walk-controls" id="walk-controls" role="group" aria-label="漫遊方向" hidden>
@@ -3540,7 +3557,14 @@ $("inner-label").querySelector("span").textContent="4.80 × "+data.designDimensi
 const canvas=$("scene"), stage=$("stage"), section=$("section"), objectMenu=$("object");
 const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
-const detailMenu=$("detail-view");
+const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
+const floorFinishes=new Map([["original",0],["407",1],["405",2]]);
+const requestedFloor=new URLSearchParams(location.search).get("floor");
+if(floorFinishes.has(requestedFloor))floorMenu.value=requestedFloor;
+data.cameras.push({
+    name:"地板比較｜外廳與玄關",detailView:"floor-finish",
+    eye:[3.05,3.04,1.60],target:[1.48,3.85,.36],fov:101
+});
 const exteriorVariants=data.exteriorVariants, interiorVariants=data.interiorVariants;
 const plannedEntryLayers=new Set(["west","northCab","southCab","lamps","entryCeilingFinish","entryPosts","entryPostTiles","entryTileBands","livingEntryTiles"]);
 const retainedPostLayers=["entryPosts","livingEntryPosts"];
@@ -3837,6 +3861,7 @@ uniform bool stroke;
 uniform vec4 roomLight;
 uniform vec4 outerLight;
 uniform vec3 eyePosition;
+uniform int floorFinish;
 out vec4 outColor;
 const vec3 mainLamp=${vectorLiteral(main)};
 const vec3 accentLamps[${accents.length}]=vec3[${accents.length}](${accents.map(vectorLiteral).join(",")});
@@ -3874,7 +3899,28 @@ void main(){
   float l=.79+.18*max(dot(n,normalize(vec3(-.42,-.58,.8))),0.)+.05*max(n.z,0.);
   if(pat==30.)l=mix(l,.85,.72);
   vec3 color=c;
-  if(pat==1.&&n.z>.5){
+  if(floorFinish!=0&&pat==1.&&n.z>.5){
+    // Both sample labels specify 122 × 18 cm planks.
+    float row=floor(p.y/.18);
+    float offset=mod(row,3.)/3.;
+    vec2 board=vec2(p.x/1.22+offset,p.y/.18);
+    vec2 id=floor(board), uv=fract(board);
+    float seed=noise(id);
+    bool maple=floorFinish==1;
+    vec3 base=maple?vec3(.665,.614,.533):vec3(.830,.797,.714);
+    float flow=weather(vec2(uv.x*3.+seed*19.,uv.y*2.));
+    float grainY=uv.y+.11*(flow-.5);
+    float coarse=weather(vec2(uv.x*2.+seed*13.,grainY*8.));
+    vec2 fibers=vec2(uv.x*8.+seed*19.,grainY*102.);
+    float fine=weather(fibers);
+    float detail=1.-smoothstep(.36,1.4,max(fwidth(fibers.x),fwidth(fibers.y)));
+    float grain=(coarse-.5)*(maple?.13:.071)+(fine-.5)*detail*(maple?.13:.058);
+    color=base*(1.+grain+(seed-.5)*(maple?.085:.055));
+    vec2 edge=min(uv,1.-uv);
+    vec2 aa=clamp(fwidth(board)*.50,vec2(.0005),vec2(.06));
+    vec2 joint=1.-smoothstep(vec2(.0012,.006)-aa,vec2(.0012,.006)+aa,edge);
+    color*=1.-(maple?.17:.13)*max(joint.x,joint.y);
+  }else if(pat==1.&&n.z>.5){
     float row=floor(p.y/.156);
     float position=p.x+noise(vec2(row,2.))*.92;
     float seam=min(fract(p.y/.156),1.-fract(p.y/.156));
@@ -4087,7 +4133,7 @@ void main(){
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    uniform=Object.fromEntries(["viewProjection","pose","selected","stroke","roomLight","outerLight","eyePosition"].map(k=>[k,gl.getUniformLocation(program,k)]));
+    uniform=Object.fromEntries(["viewProjection","pose","selected","stroke","roomLight","outerLight","eyePosition","floorFinish"].map(k=>[k,gl.getUniformLocation(program,k)]));
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(0,0,0,0);
     const lowWalls=(boxes,level=0)=>boxes.filter(b=>b[2]<level+.135&&b[5]>level)
@@ -4310,6 +4356,7 @@ function paint(part,g,highlight){
     if(!part)return;
     gl.uniform4fv(uniform.pose,pose(g));
     gl.uniform1i(uniform.selected,highlight);
+    gl.uniform1i(uniform.floorFinish,g.key==="floor"?floorFinishes.get(floorMenu.value):0);
     gl.bindVertexArray(part.vao);
     gl.drawArrays(gl.TRIANGLES,0,part.count);
 }
@@ -4567,7 +4614,7 @@ function updateEditing(){
     $("reset").disabled=!editable.some(g=>g.angle||g.shift.some(Boolean));
 }
 function updateMode(){
-    lightMenu.disabled=outerLightMenu.disabled=exteriorMenu.value==="actual";
+    floorMenu.disabled=lightMenu.disabled=outerLightMenu.disabled=exteriorMenu.value==="actual";
     for(const menu of viewMenus)menu.querySelector("[data-model-details]").disabled=exteriorMenu.value==="actual";
     detailMenu.value=view==="preset"?(data.cameras[preset].detailView??""):"";
     $("look").setAttribute("aria-pressed",mode==="look");
@@ -4948,6 +4995,11 @@ detailMenu.onchange=()=>{
     if(!detailMenu.value)return;
     selectPreset(data.cameras.findIndex(camera=>camera.detailView===detailMenu.value));
 };
+floorMenu.onchange=()=>{
+    if(showingExterior())selectPreset(data.cameras.findIndex(camera=>camera.detailView==="floor-finish"));
+    else schedule();
+    if(view==="walk")canvas.focus({preventScroll:true});
+};
 lightMenu.onchange=()=>{
     lightMode=lightMenu.value;
     if(view==="walk"){schedule();return;}
@@ -5201,8 +5253,9 @@ try{
 }
 applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
+else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=5bbb161b13d77b66" defer></script>
+    <script src="./check-version.js?v=691e71d3783a10cd" defer></script>
 </body>
 </html>

@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="3860a4132e517bfb">
+    <meta name="model-revision" content="99dad09ae0bd8168">
 </head>
 <body>
 <header class="shell-header">
@@ -3152,7 +3152,7 @@ function buildSecondFloor(data){
                 b[3]+=.22;
             }
         }
-        const northCabinetDepth=.50, shoeCabinetDepth=.40;
+        const northCabinetDepth=.40, shoeCabinetDepth=.40;
         for(const key of ["northCab","southCab"]){
             const isNorth=key==="northCab";
             const [ ,yMin,,,yMax]=geometryBounds(data.layers[key],data.polygons[key]??[]);
@@ -5159,6 +5159,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=3860a4132e517bfb" defer></script>
+    <script src="./check-version.js?v=99dad09ae0bd8168" defer></script>
 </body>
 </html>

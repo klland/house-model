@@ -166,7 +166,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="54514f27571f0cce">
+    <meta name="model-revision" content="5bbb161b13d77b66">
 </head>
 <body>
 <header class="shell-header">
@@ -217,7 +217,7 @@ canvas.moving{cursor:move}
                 <option value="">查看細節</option>
                 <option value="mirror">客廳｜全身鏡</option>
                 <option value="pegboard">外廳｜雙排掛衣架</option>
-                <option value="coat">玄關｜圓弧鞋櫃與置物格</option>
+                <option value="coat">玄關｜斜角鞋櫃與置物檯</option>
             </select>
         </div>
         <div class="stage" id="stage">
@@ -3274,24 +3274,15 @@ function buildSecondFloor(data){
             }
         }
 
-        // Continue the shoe cabinet into the former bench with a rounded aisle-side end.
+        // Finish the low end cabinet with a straight 45-degree cut at the aisle.
         const bayWest=fitHall(extendedShoeCabinetEast), bayEast=fitHall(3.055);
-        const bayBack=4.835, bayFront=bayBack-shoeCabinetDepth, cornerRadius=.105;
-        const nicheBottom=1.05, nicheTop=1.43, endBoard=.018;
-        const bayWood=[188,163,134,2], nicheBack=[204,177,147,2], bayWhite=[237,233,223,0];
-        const arcCenter=[bayEast-cornerRadius,bayFront+cornerRadius];
-        const endArc=radius=>Array.from({length:13},(_,i)=>{
-            const angle=-Math.PI/2+i*Math.PI/24;
-            return [arcCenter[0]+radius*Math.cos(angle),arcCenter[1]+radius*Math.sin(angle)];
-        });
-        const outsideArc=endArc(cornerRadius);
-        const bayOutline=[[bayWest,bayFront],...outsideArc,[bayEast,bayBack],[bayWest,bayBack]];
+        const bayBack=4.835, bayFront=bayBack-shoeCabinetDepth, chamferWidth=.105;
+        const bayTop=1.05, bayWood=[188,163,134,2], nicheBack=[204,177,147,2];
+        const bayOutline=[[bayWest,bayFront],[bayEast-chamferWidth,bayFront],
+            [bayEast,bayFront+chamferWidth],[bayEast,bayBack],[bayWest,bayBack]];
         box(shoeCabinet,bayWest+.025,4.70,0,bayEast-.035,bayBack,.1824,[145,122,100,2]);
-        extrude(shoeCabinet,bayOutline,.1824,nicheBottom,bayWood);
-        extrude(shoeCabinet,bayOutline,nicheTop,sideCabinetTop,bayWhite);
-        box(shoeCabinet,bayWest,bayBack-endBoard,nicheBottom,bayEast,bayBack,nicheTop,nicheBack);
-        box(shoeCabinet,bayWest+.025,bayFront+.045,nicheTop-.007,
-            arcCenter[0]-.015,bayFront+.057,nicheTop,[250,224,176,6]);
+        extrude(shoeCabinet,bayOutline,.1824,bayTop,bayWood);
+        box(shoeCabinet,bayWest,bayBack-.018,bayTop,bayEast,bayBack,1.43,nicheBack);
 
         const cabinetGray=[222,222,219], cabinetGrayBody=[212,212,208];
         for(const key of ["northCab","northOpenCabinet","southCab"]){
@@ -3304,7 +3295,7 @@ function buildSecondFloor(data){
             }
         }
 
-        // Run the diagonal to the seam between the shoe cabinet and its rounded end.
+        // Run the diagonal to the seam between the shoe cabinet and its chamfered end.
         const tileEdge=bayWest, tileBorder=.009;
         const tileWest=wallPlane+windowFrameDepth/2;
         // Match the 60-degree edge of the hexagonal tiles.
@@ -3380,7 +3371,7 @@ function buildSecondFloor(data){
         data.cameras.push(
             {name:"客廳｜柱面全身鏡",detailView:"mirror",eye:[dividerEnd+1.35,3.96,1.55],target:[dividerEnd,pillarCenter,.94],fov:94},
             {name:"外廳｜柱面雙排掛衣架",detailView:"pegboard",eye:[sideEnd-1.35,3.80,1.65],target:[sideEnd,pillarCenter,1.60],fov:65},
-            {name:"玄關｜圓弧鞋櫃與置物格",detailView:"coat",eye:[bayWest-.34,2.62,1.56],target:[(bayWest+bayEast)/2,4.66,1.24],fov:106}
+            {name:"玄關｜斜角鞋櫃與置物檯",detailView:"coat",eye:[bayWest-.34,2.62,1.56],target:[(bayWest+bayEast)/2,4.66,1.24],fov:106}
         );
         Object.assign(data.designDimensions,{
             westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
@@ -3690,7 +3681,7 @@ function populateSizeCatalog(){
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","左兩格上下連接，開放區離地 100～160 cm"],
         ["一樓","外廳","北櫃東向開放格","northOpenCabinet","六格，中段離地 100～160 cm 貫通"],
-        ["一樓","外廳","南側鞋櫃與圓弧置物格","southCab","整組，櫃頂上方留空"],
+        ["一樓","外廳","南側鞋櫃與斜角置物檯","southCab","整組，櫃頂上方留空"],
         ["一樓","客廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
         ["一樓","外廳","柱面雙排掛衣架","livingEntryPegboard","改造後"],
@@ -5212,6 +5203,6 @@ applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=54514f27571f0cce" defer></script>
+    <script src="./check-version.js?v=5bbb161b13d77b66" defer></script>
 </body>
 </html>

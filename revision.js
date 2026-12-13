@@ -1,1 +1,1 @@
-window.houseModelRevision = "0954a2c3aadde0ad";
+window.houseModelRevision = "af700bbf1849cf56";

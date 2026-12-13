@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="0954a2c3aadde0ad">
+    <meta name="model-revision" content="af700bbf1849cf56">
 </head>
 <body>
 <header class="shell-header">
@@ -343,7 +343,7 @@ canvas.moving{cursor:move}
                             <dt>側面柱間</dt><dd>2.50 m</dd>
                             <dt>外廳天花板（改造後）</dt><dd>3.17 m</dd>
                         </dl>
-                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關使用淺米白六角地磚。客廳採木地板，牆面、梁及柱為平整漆面，踢腳板為深灰色。</p>
+                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關使用淺米白六角地磚，浴室採地磚，其餘一樓室內地坪預設為 405 北歐白橡。客廳牆面、梁及柱為平整漆面，踢腳板為深灰色。</p>
                         <p class="note" id="view-note" hidden></p>
                         <button id="export" type="button">下載 GLB 模型</button>
                     </div>
@@ -3585,6 +3585,14 @@ const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
 const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3]]);
+const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555]];
+const firstFloorWood=new Set(["floor","rearWood"]);
+const whiteOakExtension=new Set(["roomReserve",rearBalcony.storeys[0].floors]);
+function floorFinishFor(key){
+    if(exteriorMenu.value==="actual")return 0;
+    const finish=floorFinishes.get(floorMenu.value);
+    return firstFloorWood.has(key)||(finish===2&&whiteOakExtension.has(key))?finish:0;
+}
 const requestedFloor=new URLSearchParams(location.search).get("floor");
 if(floorFinishes.has(requestedFloor))floorMenu.value=requestedFloor;
 data.cameras.push({
@@ -3925,7 +3933,7 @@ void main(){
   float l=.79+.18*max(dot(n,normalize(vec3(-.42,-.58,.8))),0.)+.05*max(n.z,0.);
   if(pat==30.)l=mix(l,.85,.72);
   vec3 color=c;
-  if(floorFinish!=0&&pat==1.&&n.z>.5){
+  if(floorFinish!=0&&n.z>.5){
     // Use the 122 × 18 cm plank format for the sample previews.
     float row=floor(p.y/.18);
     float offset=mod(row,3.)/3.;
@@ -3934,7 +3942,7 @@ void main(){
     float seed=noise(id);
     bool maple=floorFinish==1;
     bool warmWood=floorFinish==3;
-    vec3 base=warmWood?vec3(.755,.674,.555):maple?vec3(.665,.614,.533):vec3(.830,.797,.714);
+    vec3 base=warmWood?${vectorLiteral(floorSampleColors[3])}:maple?${vectorLiteral(floorSampleColors[1])}:${vectorLiteral(floorSampleColors[2])};
     float flow=weather(vec2(uv.x*3.+seed*19.,uv.y*2.));
     float grainY=uv.y+.11*(flow-.5);
     float coarse=weather(vec2(uv.x*2.+seed*13.,grainY*8.));
@@ -3960,7 +3968,7 @@ void main(){
     if(seam<.012||end<.0013)color*=.88;
   }
   if(pat==2.||pat==7.) color*=1.+.022*sin((abs(n.x)>.5?p.y:p.x)*430.+p.z*12.);
-  if(pat==17.){
+  if(pat==17.&&floorFinish==0){
     vec2 plane=abs(n.z)>.8?p.xy:(abs(n.x)>.8?p.yz:p.xz);
     vec2 stone=plane*295.;
     float detail=1.-smoothstep(.65,1.7,max(fwidth(stone.x),fwidth(stone.y)));
@@ -4387,7 +4395,7 @@ function paint(part,g,highlight){
     if(!part)return;
     gl.uniform4fv(uniform.pose,pose(g));
     gl.uniform1i(uniform.selected,highlight);
-    gl.uniform1i(uniform.floorFinish,g.key==="floor"?floorFinishes.get(floorMenu.value):0);
+    gl.uniform1i(uniform.floorFinish,floorFinishFor(g.key));
     gl.bindVertexArray(part.vao);
     gl.drawArrays(gl.TRIANGLES,0,part.count);
 }
@@ -5229,11 +5237,13 @@ function exportModel(){
         gltf.scenes[0].nodes.push(gltf.nodes.length);
         gltf.nodes.push(item);
         const {boxes,polygons}=exteriorMenu.value==="actual"?g:(g.coated??g);
+        const finish=floorSampleColors[floorFinishFor(g.key)];
         for(const b of boxes){
             const middle=b.slice(0,3).map((x,i)=>(x+b[3+i])/2-g.anchor[i]);
             const size=b.slice(0,3).map((x,i)=>b[3+i]-x);
             item.children.push(gltf.nodes.length);
-            gltf.nodes.push({mesh:meshFor(b),translation:xyz(middle),scale:xyz(size)});
+            const finishBox=finish?[...b.slice(0,6),...finish.map(channel=>channel*255),1,0]:b;
+            gltf.nodes.push({mesh:meshFor(finishBox),translation:xyz(middle),scale:xyz(size)});
         }
         for(const ring of polygons){
             const vertices=[],normals=[];
@@ -5287,6 +5297,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=0954a2c3aadde0ad" defer></script>
+    <script src="./check-version.js?v=af700bbf1849cf56" defer></script>
 </body>
 </html>

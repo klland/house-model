@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="51f35b884284c73b">
+    <meta name="model-revision" content="bd3b9467b600432e">
 </head>
 <body>
 <header class="shell-header">
@@ -3227,7 +3227,7 @@ function buildSecondFloor(data){
         const endDoor=Math.max(...northPanels.map(b=>b[3]));
         const doors=northPanels.filter(part=>part[4]===doorFace)
             .map(part=>({part,left:part[0],right:part[3],bottom:part[2],top:part[5]}));
-        const northDoorGap=.008, seamFinish=[114,107,98,0], seamFace=doorFace-.006;
+        const northDoorGap=.008, seamFinish=[166,157,145,0], seamFace=doorFace-.006;
         for(const leftDoor of doors){
             for(const rightDoor of doors){
                 const gap=rightDoor.left-leftDoor.right;
@@ -5318,6 +5318,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=51f35b884284c73b" defer></script>
+    <script src="./check-version.js?v=bd3b9467b600432e" defer></script>
 </body>
 </html>

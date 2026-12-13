@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="f10b56073652c515">
+    <meta name="model-revision" content="0954a2c3aadde0ad">
 </head>
 <body>
 <header class="shell-header">
@@ -3216,7 +3216,7 @@ function buildSecondFloor(data){
         const shell=[237,233,223,0];
         data.layers[northOpenCabinet]=[];
         data.interiorVariants.after.push(northOpenCabinet);
-        data.interiorVariants.names[northOpenCabinet]="北櫃東向開放格";
+        data.interiorVariants.names[northOpenCabinet]="東櫃上封下開置物櫃";
         const openingBottom=1.00;
         const northPanels=data.layers.northCab.filter(b=>b[6]===237&&b[7]===233&&b[8]===223);
         const doorFace=Math.max(...northPanels.map(b=>b[4]));
@@ -3244,12 +3244,18 @@ function buildSecondFloor(data){
         box(northOpenCabinet,cabWest,cabNorth,openingBottom,cabEast,openingBack[4],northOpeningTop,nicheFinish);
         box(northOpenCabinet,cabWest,cabNorth,counter[2],cabEast,cabSouth,openingBottom,nicheFinish);
         box(northOpenCabinet,cabWest,cabNorth,northOpeningTop,cabEast,topLip[4],topLip[5],nicheFinish);
-        const upperPitch=(cabTop-board-topLip[5])/3;
-        for(const z of [cabBottom,(cabBottom+counter[2])/2,topLip[5]+upperPitch,
-            topLip[5]+2*upperPitch,cabTop-board]){
-            box(northOpenCabinet,cabWest,sidePanelInside,z,cabEast,doorFace-board,z+board,
-                z===cabTop-board?shell:nicheFinish);
+        const upperDoorBottom=topLip[5], upperDoorTop=cabTop-board;
+        const upperPitch=(upperDoorTop-upperDoorBottom)/3;
+        const upperDoorBack=cabEast-board, reveal=.002;
+        for(const z of [cabBottom,(cabBottom+counter[2])/2]){
+            box(northOpenCabinet,cabWest,sidePanelInside,z,cabEast,doorFace-board,z+board,nicheFinish);
         }
+        for(const z of [upperDoorBottom+upperPitch,upperDoorBottom+2*upperPitch]){
+            box(northOpenCabinet,cabWest,sidePanelInside,z,upperDoorBack,doorFace-board,z+board,nicheFinish);
+        }
+        box(northOpenCabinet,cabWest,sidePanelInside,upperDoorTop,cabEast,doorFace-board,cabTop,shell);
+        box(northOpenCabinet,upperDoorBack,sidePanelInside+reveal,upperDoorBottom+reveal,
+            cabEast,doorFace-board-reveal,upperDoorTop-reveal,shell);
 
         // Round the exposed corner beside the mirror through the cabinet and cushion.
         const seatCornerRadius=.065;
@@ -3724,7 +3730,7 @@ function populateSizeCatalog(){
     }
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","左兩格上下連接，開放區離地 100～160 cm"],
-        ["一樓","外廳","北櫃東向開放格","northOpenCabinet","六格，中段離地 100～160 cm 貫通"],
+        ["一樓","外廳","東櫃","northOpenCabinet","上段門板，下段開放，中段離地 100～160 cm 貫通"],
         ["一樓","外廳","南側格柵鞋櫃","southCab","整組，櫃頂上方留空"],
         ["一樓","客廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
@@ -5281,6 +5287,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=f10b56073652c515" defer></script>
+    <script src="./check-version.js?v=0954a2c3aadde0ad" defer></script>
 </body>
 </html>

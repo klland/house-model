@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="094b46369a114f92">
+    <meta name="model-revision" content="f10b56073652c515">
 </head>
 <body>
 <header class="shell-header">
@@ -3213,7 +3213,7 @@ function buildSecondFloor(data){
         const northCabinet=geometryBounds(data.layers.northCab,data.polygons.northCab??[]);
         const [cabWest,cabNorth,cabEast,cabSouth]=[northCabinet[3],northCabinet[1],dividerEnd-.003,northCabinet[4]];
         const cabBottom=winSill, cabTop=northCabinet[5], board=.018;
-        const shell=[237,233,223,0], shelves=[188,163,134,2];
+        const shell=[237,233,223,0];
         data.layers[northOpenCabinet]=[];
         data.interiorVariants.after.push(northOpenCabinet);
         data.interiorVariants.names[northOpenCabinet]="北櫃東向開放格";
@@ -3237,7 +3237,7 @@ function buildSecondFloor(data){
         const sidePanelInside=openingBack[4];
         for(const [bottom,top] of [[cabBottom,counter[2]],[topLip[5],cabTop]]){
             box(northOpenCabinet,cabWest+board,sidePanelInside-board,bottom,cabEast,sidePanelInside,top,shell);
-            box(northOpenCabinet,cabWest,sidePanelInside,bottom,cabWest+board,doorFace-board,top,shelves);
+            box(northOpenCabinet,cabWest,sidePanelInside,bottom,cabWest+board,doorFace-board,top,nicheFinish);
             box(northOpenCabinet,endDoor,doorFace-board,bottom,cabEast,doorFace,top,shell);
         }
         // Continue the same niche finish through the corner.
@@ -3248,7 +3248,7 @@ function buildSecondFloor(data){
         for(const z of [cabBottom,(cabBottom+counter[2])/2,topLip[5]+upperPitch,
             topLip[5]+2*upperPitch,cabTop-board]){
             box(northOpenCabinet,cabWest,sidePanelInside,z,cabEast,doorFace-board,z+board,
-                z===cabTop-board?shell:shelves);
+                z===cabTop-board?shell:nicheFinish);
         }
 
         // Round the exposed corner beside the mirror through the cabinet and cushion.
@@ -5281,6 +5281,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=094b46369a114f92" defer></script>
+    <script src="./check-version.js?v=f10b56073652c515" defer></script>
 </body>
 </html>

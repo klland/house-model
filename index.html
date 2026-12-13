@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="176eb1f11f19ed3e">
+    <meta name="model-revision" content="fdee2e37bdc49801">
 </head>
 <body>
 <header class="shell-header">
@@ -3225,9 +3225,11 @@ function buildSecondFloor(data){
         const counter=data.layers.northCab.find(b=>b[5]===openingBottom&&b[4]===cabSouth);
         const openingBack=data.layers.northCab.find(b=>b[2]<openingBottom&&b[5]>northOpeningTop&&b[9]===2);
         const openingWood=counter.slice(6,10);
-        box(northOpenCabinet,cabWest+board,cabNorth,cabBottom,cabEast,cabNorth+board,cabTop,shell);
+        // Bring the exposed side panels past the wall return and flush with the niche lining.
+        const sidePanelInside=openingBack[4];
         for(const [bottom,top] of [[cabBottom,counter[2]],[topLip[5],cabTop]]){
-            box(northOpenCabinet,cabWest,cabNorth,bottom,cabWest+board,doorFace-board,top,shelves);
+            box(northOpenCabinet,cabWest+board,sidePanelInside-board,bottom,cabEast,sidePanelInside,top,shell);
+            box(northOpenCabinet,cabWest,sidePanelInside,bottom,cabWest+board,doorFace-board,top,shelves);
             box(northOpenCabinet,endDoor,doorFace-board,bottom,cabEast,doorFace,top,shell);
         }
         // Carry the existing wood faces across the joint at their original depths.
@@ -3237,7 +3239,7 @@ function buildSecondFloor(data){
         const upperPitch=(cabTop-board-topLip[5])/3;
         for(const z of [cabBottom,(cabBottom+counter[2])/2,topLip[5]+upperPitch,
             topLip[5]+2*upperPitch,cabTop-board]){
-            box(northOpenCabinet,cabWest,cabNorth+board,z,cabEast,doorFace-board,z+board,
+            box(northOpenCabinet,cabWest,sidePanelInside,z,cabEast,doorFace-board,z+board,
                 z===cabTop-board?shell:shelves);
         }
 
@@ -5271,6 +5273,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=176eb1f11f19ed3e" defer></script>
+    <script src="./check-version.js?v=fdee2e37bdc49801" defer></script>
 </body>
 </html>

@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="5668ec73af4635b7">
+    <meta name="model-revision" content="b40613c9e076ee40">
 </head>
 <body>
 <header class="shell-header">
@@ -343,7 +343,7 @@ canvas.moving{cursor:move}
                             <dt>側面柱間</dt><dd>2.50 m</dd>
                             <dt>外廳天花板（改造後）</dt><dd>3.17 m</dd>
                         </dl>
-                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關使用淺米白六角地磚。客廳採木地板，牆面、梁、柱及踢腳板皆為平整漆面。</p>
+                        <p class="note">改造方案的新牆外側與原柱面切齊，入口柱往外廳凸出約 15 公分。外廳正面及南北兩側外牆採同色淺暖灰清水模塗料。外廳內側牆、梁、柱面及天花板與客廳使用相同的平整漆色。玄關使用淺米白六角地磚。客廳採木地板，牆面、梁及柱為平整漆面，踢腳板為深灰色。</p>
                         <p class="note" id="view-note" hidden></p>
                         <button id="export" type="button">下載 GLB 模型</button>
                     </div>
@@ -575,7 +575,8 @@ function buildSecondFloor(data){
     };
     const paintKeys=m=>m[3]+":"+m.slice(0,3).join(",");
     const stepPaint=[191,180,162,0], edgePaint=[184,171,151,0];
-    const skirtingPaint=[159,146,128,0];
+    const skirtingPaint=[75,77,78,0];
+    data.renovationPaint.afterSkirting={0:skirtingPaint,27:skirtingPaint};
     data.renovationPaint.upperStairs={[paintKeys(green)]:stepPaint,[paintKeys(red)]:edgePaint};
     data.renovationPaint.upperFloors={0:stepPaint,17:stepPaint,29:stepPaint,41:stepPaint};
     const bathPaint=data.renovationPaint;
@@ -2902,9 +2903,6 @@ function buildSecondFloor(data){
         const sideWindow=[sideStart,sideEnd,sideWindowSill,beamSill];
         const dividerEnd=sideEnd+.181;
         const glass=[190,210,204,5], gray=[62,64,64,0];
-        data.layers.afterSkirting=data.layers.afterSkirting.map(b=>
-            b[0]>=dividerEnd&&b[0]<8.14&&b[9]===27
-                ?[...b.slice(0,6),...entryPaint,b[10]]:b);
         const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false)=>joinery(
             axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,gray);
 
@@ -3137,7 +3135,7 @@ function buildSecondFloor(data){
             ?shoeCabinetWest+(x-shoeCabinetWest)*shoeCabinetScale:x);
         data.layers[shoeCabinet]=data.layers[shoeCabinet].filter(b=>b[0]<=shoeCabinetEast);
         data.polygons[shoeCabinet]=data.polygons[shoeCabinet].filter(([points])=>
-            points.every(([x])=>x<=shoeCabinetEast));
+            points.every(([x])=>x>=shoeCabinetWest&&x<=shoeCabinetEast));
         const shoeDoorFaces=data.layers[shoeCabinet].filter(b=>b[1]===4.436&&b[4]===4.47);
         const shoeDoorSeams=data.layers[shoeCabinet].filter(b=>b[1]===4.434&&b[4]===4.437);
         const sideCabinetTop=2.40;
@@ -5263,6 +5261,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=5668ec73af4635b7" defer></script>
+    <script src="./check-version.js?v=b40613c9e076ee40" defer></script>
 </body>
 </html>

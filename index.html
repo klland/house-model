@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="fdee2e37bdc49801">
+    <meta name="model-revision" content="094b46369a114f92">
 </head>
 <body>
 <header class="shell-header">
@@ -3220,11 +3220,19 @@ function buildSecondFloor(data){
         const openingBottom=1.00;
         const northPanels=data.layers.northCab.filter(b=>b[6]===237&&b[7]===233&&b[8]===223);
         const doorFace=Math.max(...northPanels.map(b=>b[4]));
+        // Align the upper door fronts with the top of the adjoining east cabinet return.
+        for(const part of northPanels){
+            if(part[4]===doorFace&&part[5]>cabTop-board)part[5]=cabTop;
+        }
         const endDoor=Math.max(...northPanels.map(b=>b[3]));
         const topLip=data.layers.northCab.find(b=>Math.abs(b[2]-northOpeningTop)<1e-8&&b[9]===2);
         const counter=data.layers.northCab.find(b=>b[5]===openingBottom&&b[4]===cabSouth);
         const openingBack=data.layers.northCab.find(b=>b[2]<openingBottom&&b[5]>northOpeningTop&&b[9]===2);
-        const openingWood=counter.slice(6,10);
+        const nicheFinish=[222,216,205,0];
+        for(const part of data.layers.northCab){
+            const isNicheTrim=part[9]===2&&part[2]>=counter[2]&&part[5]<=topLip[5];
+            if(part===openingBack||isNicheTrim)part.splice(6,4,...nicheFinish);
+        }
         // Bring the exposed side panels past the wall return and flush with the niche lining.
         const sidePanelInside=openingBack[4];
         for(const [bottom,top] of [[cabBottom,counter[2]],[topLip[5],cabTop]]){
@@ -3232,10 +3240,10 @@ function buildSecondFloor(data){
             box(northOpenCabinet,cabWest,sidePanelInside,bottom,cabWest+board,doorFace-board,top,shelves);
             box(northOpenCabinet,endDoor,doorFace-board,bottom,cabEast,doorFace,top,shell);
         }
-        // Carry the existing wood faces across the joint at their original depths.
-        box(northOpenCabinet,cabWest,cabNorth,openingBottom,cabEast,openingBack[4],northOpeningTop,openingWood);
-        box(northOpenCabinet,cabWest,cabNorth,counter[2],cabEast,cabSouth,openingBottom,openingWood);
-        box(northOpenCabinet,cabWest,cabNorth,northOpeningTop,cabEast,topLip[4],topLip[5],openingWood);
+        // Continue the same niche finish through the corner.
+        box(northOpenCabinet,cabWest,cabNorth,openingBottom,cabEast,openingBack[4],northOpeningTop,nicheFinish);
+        box(northOpenCabinet,cabWest,cabNorth,counter[2],cabEast,cabSouth,openingBottom,nicheFinish);
+        box(northOpenCabinet,cabWest,cabNorth,northOpeningTop,cabEast,topLip[4],topLip[5],nicheFinish);
         const upperPitch=(cabTop-board-topLip[5])/3;
         for(const z of [cabBottom,(cabBottom+counter[2])/2,topLip[5]+upperPitch,
             topLip[5]+2*upperPitch,cabTop-board]){
@@ -5273,6 +5281,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=fdee2e37bdc49801" defer></script>
+    <script src="./check-version.js?v=094b46369a114f92" defer></script>
 </body>
 </html>

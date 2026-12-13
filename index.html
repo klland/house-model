@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="bd3b9467b600432e">
+    <meta name="model-revision" content="23cdbca4a940f674">
 </head>
 <body>
 <header class="shell-header">
@@ -3220,6 +3220,10 @@ function buildSecondFloor(data){
         const openingBottom=1.00;
         const northPanels=data.layers.northCab.filter(b=>b[6]===237&&b[7]===233&&b[8]===223);
         const doorFace=Math.max(...northPanels.map(b=>b[4]));
+        // Bring the plinth in front of the pier finish while keeping it recessed from the doors.
+        const northPlinth=data.layers.northCab.find(part=>
+            part[0]===northCabinet[0]&&part.slice(6,10).join(",")==="163,153,136,0");
+        northPlinth[4]=doorFace-.035;
         // Align the upper door fronts with the top of the adjoining east cabinet return.
         for(const part of northPanels){
             if(part[4]===doorFace&&part[5]>cabTop-board)part[5]=cabTop;
@@ -5318,6 +5322,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=bd3b9467b600432e" defer></script>
+    <script src="./check-version.js?v=23cdbca4a940f674" defer></script>
 </body>
 </html>

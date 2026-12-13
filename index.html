@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="af700bbf1849cf56">
+    <meta name="model-revision" content="51f35b884284c73b">
 </head>
 <body>
 <header class="shell-header">
@@ -3225,6 +3225,27 @@ function buildSecondFloor(data){
             if(part[4]===doorFace&&part[5]>cabTop-board)part[5]=cabTop;
         }
         const endDoor=Math.max(...northPanels.map(b=>b[3]));
+        const doors=northPanels.filter(part=>part[4]===doorFace)
+            .map(part=>({part,left:part[0],right:part[3],bottom:part[2],top:part[5]}));
+        const northDoorGap=.008, seamFinish=[114,107,98,0], seamFace=doorFace-.006;
+        for(const leftDoor of doors){
+            for(const rightDoor of doors){
+                const gap=rightDoor.left-leftDoor.right;
+                const bottom=Math.max(leftDoor.bottom,rightDoor.bottom);
+                const top=Math.min(leftDoor.top,rightDoor.top);
+                if(gap<0||gap>.008||top<=bottom)continue;
+                const center=(leftDoor.right+rightDoor.left)/2;
+                leftDoor.part[3]=center-northDoorGap/2;
+                rightDoor.part[0]=center+northDoorGap/2;
+                box("northCab",center-northDoorGap/2-.001,seamFace-.003,bottom,
+                    center+northDoorGap/2+.001,seamFace,top,seamFinish);
+            }
+            if(leftDoor.right===endDoor){
+                leftDoor.part[3]=endDoor-northDoorGap;
+                box("northCab",endDoor-northDoorGap-.001,seamFace-.003,leftDoor.bottom,
+                    endDoor,seamFace,leftDoor.top,seamFinish);
+            }
+        }
         const topLip=data.layers.northCab.find(b=>Math.abs(b[2]-northOpeningTop)<1e-8&&b[9]===2);
         const counter=data.layers.northCab.find(b=>b[5]===openingBottom&&b[4]===cabSouth);
         const openingBack=data.layers.northCab.find(b=>b[2]<openingBottom&&b[5]>northOpeningTop&&b[9]===2);
@@ -5297,6 +5318,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=af700bbf1849cf56" defer></script>
+    <script src="./check-version.js?v=51f35b884284c73b" defer></script>
 </body>
 </html>

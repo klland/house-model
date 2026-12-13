@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="b40613c9e076ee40">
+    <meta name="model-revision" content="d492e3a19ade97ff">
 </head>
 <body>
 <header class="shell-header">
@@ -577,6 +577,8 @@ function buildSecondFloor(data){
     const stepPaint=[191,180,162,0], edgePaint=[184,171,151,0];
     const skirtingPaint=[75,77,78,0];
     data.renovationPaint.afterSkirting={0:skirtingPaint,27:skirtingPaint};
+    const firstFloorSkirtingHeight=.115;
+    for(const piece of data.layers.afterSkirting)piece[5]=piece[2]+firstFloorSkirtingHeight;
     data.renovationPaint.upperStairs={[paintKeys(green)]:stepPaint,[paintKeys(red)]:edgePaint};
     data.renovationPaint.upperFloors={0:stepPaint,17:stepPaint,29:stepPaint,41:stepPaint};
     const bathPaint=data.renovationPaint;
@@ -3291,13 +3293,21 @@ function buildSecondFloor(data){
         }
 
         const cabinetGray=[222,222,219], cabinetGrayBody=[212,212,208];
-        for(const key of ["northCab","northOpenCabinet","southCab"]){
+        const ironGray=[94,98,102], ironGrayBody=[79,83,87];
+        for(const [key,face,body] of [
+            ["northCab",ironGray,ironGrayBody],
+            [northOpenCabinet,cabinetGray,cabinetGrayBody],
+            [shoeCabinet,cabinetGray,cabinetGrayBody]
+        ]){
             for(const part of data.layers[key]){
-                if(part.slice(6,10).join(",")==="237,233,223,0")part.splice(6,3,...cabinetGray);
-                if(part.slice(6,10).join(",")==="227,222,210,0")part.splice(6,3,...cabinetGrayBody);
+                const finish=part.slice(6,10).join(",");
+                if(finish==="237,233,223,0")part.splice(6,3,...face);
+                if(finish==="227,222,210,0"||(key==="northCab"&&finish==="163,153,136,0")){
+                    part.splice(6,3,...body);
+                }
             }
             for(const part of data.polygons[key]??[]){
-                if(part[5]===0&&part[3].join(",")==="237,233,223")part[3]=cabinetGray;
+                if(part[5]===0&&part[3].join(",")==="237,233,223")part[3]=face;
             }
         }
 
@@ -5261,6 +5271,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=b40613c9e076ee40" defer></script>
+    <script src="./check-version.js?v=d492e3a19ade97ff" defer></script>
 </body>
 </html>

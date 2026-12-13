@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="d492e3a19ade97ff">
+    <meta name="model-revision" content="176eb1f11f19ed3e">
 </head>
 <body>
 <header class="shell-header">
@@ -248,7 +248,7 @@ canvas.moving{cursor:move}
                 <select id="floor-finish" aria-label="木地板款式">
                     <option value="original">原本木地板</option>
                     <option value="407">407 北歐秋楓</option>
-                    <option value="405">405 北歐白橡</option>
+                    <option value="405" selected>405 北歐白橡</option>
                     <option value="warm-wood">暖淺木色（新樣板）</option>
                 </select>
             </label>
@@ -3293,10 +3293,10 @@ function buildSecondFloor(data){
         }
 
         const cabinetGray=[222,222,219], cabinetGrayBody=[212,212,208];
-        const ironGray=[94,98,102], ironGrayBody=[79,83,87];
+        const warmGreige=[201,193,180];
         for(const [key,face,body] of [
-            ["northCab",ironGray,ironGrayBody],
-            [northOpenCabinet,cabinetGray,cabinetGrayBody],
+            ["northCab",warmGreige,warmGreige],
+            [northOpenCabinet,warmGreige,warmGreige],
             [shoeCabinet,cabinetGray,cabinetGrayBody]
         ]){
             for(const part of data.layers[key]){
@@ -5268,9 +5268,9 @@ try{
 }
 applyFurnitureLayout(publishedLayout);
 if(document.body.dataset.startView==="walk")enterWalk();
-else if(floorFinishes.get(floorMenu.value))floorMenu.onchange();
+else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=d492e3a19ade97ff" defer></script>
+    <script src="./check-version.js?v=176eb1f11f19ed3e" defer></script>
 </body>
 </html>

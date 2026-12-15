@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="23cdbca4a940f674">
+    <meta name="model-revision" content="03bfbb16e33e9afe">
 </head>
 <body>
 <header class="shell-header">
@@ -3354,10 +3354,12 @@ function buildSecondFloor(data){
 
         // Keep the diagonal aligned with the end of the shoe cabinet.
         const tileEdge=fitHall(extendedShoeCabinetEast), tileBorder=.009;
-        const tileSouth=4.835, tileFront=tileSouth-shoeCabinetDepth;
+        const tileSouth=4.835, tileStraightRun=.75;
         const tileWest=wallPlane+windowFrameDepth/2;
-        // Match the 60-degree edge of the hexagonal tiles.
-        const chamferSlope=Math.sqrt(3), chamfer=tileFront-chamferSlope*tileEdge;
+        // Measure the turn from the straight edge, which runs along the y axis.
+        const tileTurn=60*Math.PI/180;
+        const chamferSlope=1/Math.tan(tileTurn);
+        const chamfer=tileSouth-tileStraightRun-chamferSlope*tileEdge;
         function tileFootprint(inset){
             const north=doorLeft+inset, east=tileEdge-inset;
             const diagonal=chamfer+inset*Math.hypot(1,chamferSlope), south=tileSouth-inset;
@@ -5322,6 +5324,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=23cdbca4a940f674" defer></script>
+    <script src="./check-version.js?v=03bfbb16e33e9afe" defer></script>
 </body>
 </html>

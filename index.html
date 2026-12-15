@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="5f7c659c10ca74ed">
+    <meta name="model-revision" content="112a35579d079e4b">
 </head>
 <body>
 <header class="shell-header">
@@ -3044,7 +3044,7 @@ function buildSecondFloor(data){
         }
         const [winLeft,winRight,winSill,winHead]=innerWindow;
         const beforeDivider="beforeDivider", divider="divider", windowSeat="livingEntrySeat";
-        const cushionDepth=.50, cushionInset=.012, cushionBack=dividerEnd-.003;
+        const cushionDepth=.60, cushionInset=.012, cushionBack=dividerEnd-.003;
         const cabinetFront=cushionBack-cushionDepth-cushionInset;
         const cabinetNorth=-.03, cabinetSouth=winRight;
         data.layers[beforeDivider]=[];
@@ -5346,6 +5346,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=5f7c659c10ca74ed" defer></script>
+    <script src="./check-version.js?v=112a35579d079e4b" defer></script>
 </body>
 </html>

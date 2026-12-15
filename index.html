@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="11a7f8dccdd61795">
+    <meta name="model-revision" content="52c200fe42b0fd25">
 </head>
 <body>
 <header class="shell-header">
@@ -2960,6 +2960,7 @@ function buildSecondFloor(data){
         coatWindowReveal("outerWallFinish","y",horizontalWindow,westOutside-.001,frontFrameFace);
         // The sidelight shares its right edge with the door frame.
         coatWindowReveal("outerWallFinish","y",[sideLightLeft,doorLeft,0,doorHead],westOutside-.001,frontFrameFace,false);
+        const southWallInside=4.80;
         const entryPierEnd=westInside+.12, entryPierWidth=.16;
         data.layers.entryPosts=[];
         const interiorFrameFace=wallPlane+windowFrameDepth/2;
@@ -2967,7 +2968,7 @@ function buildSecondFloor(data){
             box("entryPosts",westOutside,lo,-.22,interiorFrameFace,hi,entryCeiling,entryConcreteCoating);
             box("entryPosts",interiorFrameFace,lo,-.22,westInside,hi,entryCeiling,entryPaint);
         }
-        for(const [lo,hi] of [[-.03,-.03+entryPierWidth],[4.835-entryPierWidth,4.835]]){
+        for(const [lo,hi] of [[-.03,-.03+entryPierWidth],[southWallInside-entryPierWidth,southWallInside]]){
             box("entryPosts",westInside,lo,0,entryPierEnd,hi,entryCeiling,entryPaint);
         }
         // Reuse the original front beam position and show the 33 cm drop below the ceiling.
@@ -2980,14 +2981,14 @@ function buildSecondFloor(data){
         const sideWallEnd=sideWallJoin;
         for(const [side,lo,hi,faceLo,faceHi] of [
             ["north",-.231,-.03,-.234,-.231],
-            ["south",4.835,5.036,5.036,5.037]
+            ["south",southWallInside,5.036,5.036,5.037]
         ]){
             const sideBounds=[westInside-.002,lo-.015,sideWallEnd,hi+.015];
             for(const key of [side,"outerWallFinish","groundTrim"]){
                 data.layers[key]=clearSlab(data.layers[key],sideBounds,-.228,3.60);
             }
             box(side,westOutside,lo,-.218,sideEnd,hi,sideWindowSill,entryPaint);
-            const windowPlane=(lo+hi)/2;
+            const windowPlane=((side==="south"?4.835:lo)+hi)/2;
             fixedWindow(side,"x",sideStart,sideEnd,windowPlane,sideWindowSill,beamSill);
             // Finish the outside jambs, sill and head up to the glazing frame.
             const isNorth=side==="north";
@@ -3014,7 +3015,7 @@ function buildSecondFloor(data){
 
         // The retained wall and doorway to the living room use the measured jamb and sill bands.
         const oldDivider=3.089, moved=sideEnd-oldDivider;
-        const southWallInside=4.80, pillarSouth=southWallInside-1.37;
+        const pillarSouth=southWallInside-1.37;
         const pillarNorth=pillarSouth-.46, pillarCenter=(pillarNorth+pillarSouth)/2;
         const innerWindow=[.26,pillarNorth,.45,3.12], innerDoor=[pillarSouth,4.64];
         const moveDivider=b=>[b[0]+moved,b[1],b[2],b[3]+moved,b[4],b[5],...b.slice(6)];
@@ -3122,7 +3123,6 @@ function buildSecondFloor(data){
         const finishBand="entryTileBands", paintDepth=.001;
         // Fill the shallow wall returns where the living room meets the high windows.
         box(finishBand,sideEnd,-.03,0,sideWallEnd,0,3.60,entryPaint);
-        box(finishBand,sideEnd,southWallInside,0,sideWallEnd,4.835,3.60,entryPaint);
         box(finishBand,westInside,-.03,beamSill-paintDepth,frontBeamInside,4.835,beamSill,entryPaint);
         box("entryTileBands",frontBeamInside,-.03,beamSill,
             frontBeamInside+tileDepth,4.835,entryCeiling,entryPaint);
@@ -3183,9 +3183,9 @@ function buildSecondFloor(data){
         for(const key of ["northCab","southCab"]){
             const isNorth=key==="northCab";
             const [ ,yMin,,,yMax]=geometryBounds(data.layers[key],data.polygons[key]??[]);
-            const back=isNorth?yMin:yMax;
+            const sourceBack=isNorth?yMin:yMax, back=isNorth?yMin:southWallInside;
             const depth=isNorth?northCabinetDepth:shoeCabinetDepth;
-            const fitDepth=y=>back+(y-back)*depth/(yMax-yMin);
+            const fitDepth=y=>back+(y-sourceBack)*depth/(yMax-yMin);
             const fitCabinet=key==="northCab"
                 ?x=>westInside+(fitHall(x)-westInside)*northCabinetScale
                 :fitShoeCabinet;
@@ -3370,7 +3370,7 @@ function buildSecondFloor(data){
         }
 
         const tileBorder=.009;
-        const tileSouth=4.835, tileStraightRun=.75;
+        const tileSouth=southWallInside, tileStraightRun=.75;
         // Measure the turn from the straight edge, which runs along the y axis.
         const tileTurn=60*Math.PI/180;
         const chamferSlope=1/Math.tan(tileTurn);
@@ -5374,6 +5374,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=11a7f8dccdd61795" defer></script>
+    <script src="./check-version.js?v=52c200fe42b0fd25" defer></script>
 </body>
 </html>

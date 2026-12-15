@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="9b2776e5d6b5bbf7">
+    <meta name="model-revision" content="5f7c659c10ca74ed">
 </head>
 <body>
 <header class="shell-header">
@@ -3011,8 +3011,9 @@ function buildSecondFloor(data){
         const moveDivider=b=>[b[0]+moved,b[1],b[2],b[3]+moved,b[4],b[5],...b.slice(6)];
         const keepOriginalDoor=data.layers.beforeDivider.filter(b=>b[1]>=3.46&&b[5]<=3.19);
         const pillarNorth=innerWindow[1], pillarSouth=innerDoor[0], pillarCenter=(pillarNorth+pillarSouth)/2;
+        const pillarFront=dividerEnd-.30;
         data.layers.livingEntryPosts=[];
-        box("livingEntryPosts",sideEnd,pillarNorth,0,dividerEnd,pillarSouth,entryCeiling,entryPaint);
+        box("livingEntryPosts",pillarFront,pillarNorth,0,dividerEnd,pillarSouth,entryCeiling,entryPaint);
         for(const [key,finish] of [["livingEntryTiles",entryPaint],["livingEntryTilesActual",originalPier]]){
             data.layers[key]=[];
             for(const b of data.layers.livingEntryPosts)box(key,b[0]-.004,b[1],b[2],b[0],b[4],b[5],finish);
@@ -3031,10 +3032,10 @@ function buildSecondFloor(data){
         box(mirror,dividerEnd+.020,pillarNorth+mirrorInset+.006,.016,
             dividerEnd+.023,pillarSouth-mirrorInset-.006,mirrorTop,[205,218,222,48]);
 
-        const railFace=sideEnd-.022, railWood=[199,171,140,2], hookMetal=[80,73,65,0];
+        const railFace=pillarFront-.022, railWood=[199,171,140,2], hookMetal=[80,73,65,0];
         for(const z of [1.30,1.90]){
             box(pegboard,railFace,pillarNorth+.024,z-.025,
-                sideEnd-.004,pillarSouth-.024,z+.025,railWood);
+                pillarFront-.004,pillarSouth-.024,z+.025,railWood);
             for(let col=0;col<5;col++){
                 const y=pillarCenter+(col-2)*.081;
                 box(pegboard,railFace-.042,y-.006,z-.006,railFace,y+.006,z+.006,hookMetal);
@@ -3043,7 +3044,9 @@ function buildSecondFloor(data){
         }
         const [winLeft,winRight,winSill,winHead]=innerWindow;
         const beforeDivider="beforeDivider", divider="divider", windowSeat="livingEntrySeat";
-        const cabinetFront=sideEnd-.23, cabinetNorth=-.03, cabinetSouth=winRight;
+        const cushionDepth=.50, cushionInset=.012, cushionBack=dividerEnd-.003;
+        const cabinetFront=cushionBack-cushionDepth-cushionInset;
+        const cabinetNorth=-.03, cabinetSouth=winRight;
         data.layers[beforeDivider]=[];
         data.layers[divider]=[];
         data.layers[windowSeat]=[];
@@ -3128,7 +3131,7 @@ function buildSecondFloor(data){
         const fitHall=x=>westInside+(x-westInside)*(sideEnd-westInside)/(oldDivider-westInside);
         // Clear the full-length bench at the north cabinet while retaining the west wall fit.
         const northCabinetEnd=fitHall(Math.max(...data.layers.northCab.map(b=>b[3])));
-        const northCabinetScale=(cabinetFront-.01-westInside)/(northCabinetEnd-westInside);
+        const northCabinetScale=(sideEnd-.24-westInside)/(northCabinetEnd-westInside);
         const shoeCabinetWest=-.26, shoeCabinetEast=1.925, shoeBenchWest=2.235;
         const extendedShoeCabinetEast=shoeBenchWest-.02;
         const shoeCabinetStart=sideStart+.001, shoeCabinetEnd=fitHall(extendedShoeCabinetEast);
@@ -3304,7 +3307,7 @@ function buildSecondFloor(data){
             return false;
         });
         const cushionTop=winSill+.045;
-        const cushion=seatOutline(cabSouth+.012,dividerEnd-.003,.012);
+        const cushion=seatOutline(cabSouth+cushionInset,cushionBack,cushionInset);
         extrude(windowSeat,cushion,winSill,cushionTop,[183,171,155,4]);
 
         const shoeShelves=data.layers[shoeCabinet].filter(b=>b.slice(6,10).join(",")==="181,155,123,2")
@@ -3449,7 +3452,7 @@ function buildSecondFloor(data){
         }
         data.cameras.push(
             {name:"客廳｜柱面全身鏡",detailView:"mirror",eye:[dividerEnd+1.35,3.96,1.55],target:[dividerEnd,pillarCenter,.94],fov:94},
-            {name:"外廳｜柱面雙排掛衣架",detailView:"pegboard",eye:[sideEnd-1.35,3.80,1.65],target:[sideEnd,pillarCenter,1.60],fov:65},
+            {name:"外廳｜柱面雙排掛衣架",detailView:"pegboard",eye:[sideEnd-1.35,3.80,1.65],target:[pillarFront,pillarCenter,1.60],fov:65},
             {name:"玄關｜格柵鞋櫃",detailView:"coat",eye:[tileEdge-.34,2.62,1.56],target:[tileEdge-.22,4.66,1.24],fov:106}
         );
         Object.assign(data.designDimensions,{
@@ -5343,6 +5346,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=9b2776e5d6b5bbf7" defer></script>
+    <script src="./check-version.js?v=5f7c659c10ca74ed" defer></script>
 </body>
 </html>

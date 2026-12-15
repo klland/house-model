@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="122af1b805c16b1c">
+    <meta name="model-revision" content="7a1bc0cdf6e690d5">
 </head>
 <body>
 <header class="shell-header">
@@ -3131,10 +3131,11 @@ function buildSecondFloor(data){
         const northCabinetScale=(cabinetFront-.01-westInside)/(northCabinetEnd-westInside);
         const shoeCabinetWest=-.26, shoeCabinetEast=1.925, shoeBenchWest=2.235;
         const extendedShoeCabinetEast=shoeBenchWest-.02;
-        const shoeCabinetScale=(extendedShoeCabinetEast-shoeCabinetWest)/(shoeCabinetEast-shoeCabinetWest);
+        const shoeCabinetStart=sideStart+.001, shoeCabinetEnd=fitHall(extendedShoeCabinetEast);
         const shoeCabinet="southCab";
-        const fitShoeCabinet=x=>fitHall(x>=shoeCabinetWest&&x<=shoeCabinetEast
-            ?shoeCabinetWest+(x-shoeCabinetWest)*shoeCabinetScale:x);
+        const fitShoeCabinet=x=>x>=shoeCabinetWest&&x<=shoeCabinetEast
+            ?shoeCabinetStart+(x-shoeCabinetWest)/(shoeCabinetEast-shoeCabinetWest)*(shoeCabinetEnd-shoeCabinetStart)
+            :fitHall(x);
         data.layers[shoeCabinet]=data.layers[shoeCabinet].filter(b=>b[0]<=shoeCabinetEast);
         data.polygons[shoeCabinet]=data.polygons[shoeCabinet].filter(([points])=>
             points.every(([x])=>x>=shoeCabinetWest&&x<=shoeCabinetEast));
@@ -3304,6 +3305,15 @@ function buildSecondFloor(data){
         const cushionTop=winSill+.045;
         const cushion=seatOutline(cabSouth+.012,dividerEnd-.003,.012);
         extrude(windowSeat,cushion,winSill,cushionTop,[183,171,155,4]);
+
+        const shoeShelves=data.layers[shoeCabinet].filter(b=>b.slice(6,10).join(",")==="181,155,123,2")
+            .sort((a,b)=>a[2]-b[2]);
+        // Set clearances from the underside of the fixed top board downward.
+        for(let i=shoeShelves.length-2;i>=0;i--){
+            const shelf=shoeShelves[i], thickness=shelf[5]-shelf[2];
+            shelf[5]=shoeShelves[i+1][2]-(i===0?.275:.21);
+            shelf[2]=shelf[5]-thickness;
+        }
 
         // Replace the split faces with four full-height framed timber grille doors.
         const oldShoeFaces=new Set([...shoeDoorFaces,...shoeDoorSeams]);
@@ -3774,7 +3784,7 @@ function populateSizeCatalog(){
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","左兩格上下連接，開放區離地 100～160 cm"],
         ["一樓","外廳","東櫃","northOpenCabinet","上段門板，下段開放，中段離地 100～160 cm 貫通"],
-        ["一樓","外廳","南側格柵鞋櫃","southCab","整組，櫃頂上方留空"],
+        ["一樓","外廳","南側格柵鞋櫃","southCab","上八格淨高各 21 cm，最下格淨高 27.5 cm"],
         ["一樓","客廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
         ["一樓","外廳","柱面雙排掛衣架","livingEntryPegboard","改造後"],
@@ -5332,6 +5342,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=122af1b805c16b1c" defer></script>
+    <script src="./check-version.js?v=7a1bc0cdf6e690d5" defer></script>
 </body>
 </html>

@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="03bfbb16e33e9afe">
+    <meta name="model-revision" content="122af1b805c16b1c">
 </head>
 <body>
 <header class="shell-header">
@@ -3391,20 +3391,28 @@ function buildSecondFloor(data){
             [tileOutline,grout[1],grout[2],[215,209,196],grout[4],grout[5]]
         ];
         const tileColors=[[232,226,213],[228,222,209],[223,217,204],[230,224,211]];
-        const hexRadius=.1615, columnPitch=.246, rowPitch=.28405;
-        for(let column=0;tileWest+column*columnPitch<=tileEdge+hexRadius;column++){
-            const x=tileWest+column*columnPitch;
-            const firstY=doorLeft+(column%2)*rowPitch/2;
-            for(let row=0;firstY+row*rowPitch<=tileSouth+hexRadius;row++){
-                const y=firstY+row*rowPitch;
-                const hexagon=Array.from({length:6},(_,i)=>{
-                    const angle=i*Math.PI/3;
-                    return [x+hexRadius*Math.cos(angle),y+hexRadius*Math.sin(angle)];
-                });
+        const hexRadius=.1615, hexPitchRadius=.1635;
+        const hexHalfHeight=hexRadius/2, hexHalfWidth=Math.sqrt(3)*hexHalfHeight;
+        const columnPitch=Math.sqrt(3)*hexPitchRadius, rowPitch=1.5*hexPitchRadius;
+        const offsets=[
+            [hexHalfWidth,hexHalfHeight],[0,hexRadius],[-hexHalfWidth,hexHalfHeight],
+            [-hexHalfWidth,-hexHalfHeight],[0,-hexRadius],[hexHalfWidth,-hexHalfHeight]
+        ];
+        // Place a hex corner at the inside edge of the turn so its two sides meet the trim.
+        const [turnX,turnY]=tileOutline[2];
+        const centerX=turnX-hexHalfWidth, centerY=turnY+hexHalfHeight;
+        const firstRow=Math.ceil((doorLeft-hexRadius-centerY)/rowPitch);
+        for(let row=firstRow;centerY+row*rowPitch<=tileSouth+hexRadius;row++){
+            const y=centerY+row*rowPitch;
+            const rowX=centerX+(row%2)*columnPitch/2;
+            const firstColumn=Math.ceil((tileWest-hexHalfWidth-rowX)/columnPitch);
+            for(let column=firstColumn;rowX+column*columnPitch<=tileEdge+hexHalfWidth;column++){
+                const x=rowX+column*columnPitch;
+                const hexagon=offsets.map(([dx,dy])=>[x+dx,y+dy]);
                 const points=clipFootprint(hexagon,tileOutline);
                 if(points.length>=3){
-                    const color=tileColors[(column*3+row)%tileColors.length];
-                    data.polygons.entry.push([points,sample[1],sample[2],color,sample[4],sample[5]]);
+                    const colorIndex=((column*3+row)%tileColors.length+tileColors.length)%tileColors.length;
+                    data.polygons.entry.push([points,sample[1],sample[2],tileColors[colorIndex],sample[4],sample[5]]);
                 }
             }
         }
@@ -5324,6 +5332,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=03bfbb16e33e9afe" defer></script>
+    <script src="./check-version.js?v=122af1b805c16b1c" defer></script>
 </body>
 </html>

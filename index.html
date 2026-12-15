@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="34c98507fb23fe71">
+    <meta name="model-revision" content="da8d755d63abebc8">
 </head>
 <body>
 <header class="shell-header">
@@ -3549,13 +3549,26 @@ function shortenWestEnd(model,upper){
         "northCab","northOpenCabinet","southCab","lamps",...pillarAccessories]){
         remapLayer(key,translateFront);
     }
+    const measuredFurniture={
+        bench:[null,1.85],
+        seatNW:[.67,null],seatNE:[.67,null],seatSW:[.67,null],seatSE:[.67,null],
+        sideN:[.53,null],sideS:[.53,null],
+        coffee:[.83,1.32]
+    };
     for(const [key,[,room]] of Object.entries(model.objects)){
         if(room==="外廳")remapLayer(key,translateFront);
         if(room==="客廳"){
-            const boxes=model.layers[key];
-            const center=(Math.min(...boxes.map(b=>b[0]))+Math.max(...boxes.map(b=>b[3])))/2;
-            const shift=groundX(center)-center;
-            remapLayer(key,x=>x+shift);
+            const [west,north,,east,south]=bounds(model.layers[key]);
+            const x=(west+east)/2, y=(north+south)/2;
+            const [width,depth]=measuredFurniture[key]??[];
+            const xScale=width?width/(east-west):1;
+            const yScale=depth?depth/(south-north):1;
+            const targetX=groundX(x);
+            remapLayer(key,value=>targetX+(value-x)*xScale);
+            for(const box of model.layers[key]){
+                box[1]=y+(box[1]-y)*yScale;
+                box[4]=y+(box[4]-y)*yScale;
+            }
         }
     }
     for(const key of ["upperFront","upperSide","upperTile","upperTileActual","balcony","hoop",
@@ -5346,6 +5359,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=34c98507fb23fe71" defer></script>
+    <script src="./check-version.js?v=da8d755d63abebc8" defer></script>
 </body>
 </html>

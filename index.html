@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="52c200fe42b0fd25">
+    <meta name="model-revision" content="981d06b2b535ba5c">
 </head>
 <body>
 <header class="shell-header">
@@ -2902,7 +2902,7 @@ function buildSecondFloor(data){
         const doorLeft=southJamb-doorWidth, sideLightLeft=doorLeft-westGlazingShortSide;
         const doorHead=2.20, sideStart=measuredSideStart, sideEnd=measuredSideEnd;
         const sideWindowSill=beamSill-sideWindowHeight;
-        const sideWindow=[sideStart,sideEnd,sideWindowSill,beamSill];
+        const ceilingFinishTop=finishedCeiling+.03;
         const pillarDepth=.28, pillarFront=westInside+2.65;
         const dividerEnd=pillarFront+pillarDepth;
         const glass=[190,210,204,5], gray=[62,64,64,0];
@@ -2975,7 +2975,8 @@ function buildSecondFloor(data){
         const beamKey="entryBeams";
         data.layers[beamKey]=[];
         data.exteriorVariants.design.push(beamKey);
-        box(beamKey,westOutside,-.08,beamSill,-.264,4.92,3.62,entryConcreteCoating);
+        box(beamKey,westOutside,-.08,beamSill,westInside,4.92,3.62,entryConcreteCoating);
+        box(beamKey,westInside,-.08,ceilingFinishTop,-.264,4.92,3.62,entryConcreteCoating);
 
         data.layers.firstFacadeWindows=data.layers.firstFacadeWindows.filter(b=>b[0]>=3.20);
         const sideWallEnd=sideWallJoin;
@@ -2987,20 +2988,24 @@ function buildSecondFloor(data){
             for(const key of [side,"outerWallFinish","groundTrim"]){
                 data.layers[key]=clearSlab(data.layers[key],sideBounds,-.228,3.60);
             }
-            box(side,westOutside,lo,-.218,sideEnd,hi,sideWindowSill,entryPaint);
-            const windowPlane=((side==="south"?4.835:lo)+hi)/2;
-            fixedWindow(side,"x",sideStart,sideEnd,windowPlane,sideWindowSill,beamSill);
-            // Finish the outside jambs, sill and head up to the glazing frame.
             const isNorth=side==="north";
+            // Preserve the measured opening width and start the south window at the corner pier.
+            const windowStart=isNorth?sideStart:entryPierEnd;
+            const windowEnd=windowStart+measuredSideOpening;
+            const sideWindow=[windowStart,windowEnd,sideWindowSill,beamSill];
+            box(side,westOutside,lo,-.218,windowEnd,hi,sideWindowSill,entryPaint);
+            const windowPlane=((isNorth?lo:4.835)+hi)/2;
+            fixedWindow(side,"x",windowStart,windowEnd,windowPlane,sideWindowSill,beamSill);
+            // Finish the outside jambs, sill and head up to the glazing frame.
             const revealStart=isNorth?faceLo:windowPlane+windowFrameDepth/2;
             const revealEnd=isNorth?windowPlane-windowFrameDepth/2:faceHi;
             coatWindowReveal(side,"x",sideWindow,revealStart,revealEnd);
             box(beamKey,westOutside,lo,beamSill,sideWallEnd,hi,3.60,entryPaint);
-            // Close the corner between each front pier and the start of the side window.
-            box(side,westOutside,lo,sideWindowSill,sideStart,hi,beamSill,entryPaint);
+            // Use the pier edge for the window jamb and the wall return on the same plane.
+            box(side,westOutside,lo,sideWindowSill,windowStart,hi,beamSill,entryPaint);
             box("outerWallFinish",westOutside-.001,Math.min(faceLo,lo),-.218,
                 westOutside,Math.max(faceHi,hi),3.60,entryConcreteCoating);
-            box(side,sideEnd,lo,-.218,sideWallEnd,hi,beamSill,entryPaint);
+            box(side,windowEnd,lo,-.218,sideWallEnd,hi,beamSill,entryPaint);
             // Use the same coating on all three exterior elevations of the entry.
             wallAt("x",westOutside,sideWallEnd,faceLo,faceHi,-.218,3.60,
                 [sideWindow],side,entryConcreteCoating);
@@ -3009,9 +3014,9 @@ function buildSecondFloor(data){
         data.layers.roof=clearSlab(data.layers.roof,[westInside,-.03,dividerEnd,4.835],3.50,3.62);
         box("roof",westInside,-.03,entryCeiling,dividerEnd,4.835,3.62,[241,235,224,3]);
 
-        const entryBeamEnd=dividerEnd+.09, ceilingFinishTop=finishedCeiling+.03;
+        const entryBeamEnd=dividerEnd+.09;
         data.layers.entryCeilingFinish=[];
-        box("entryCeilingFinish",westInside,-.03,finishedCeiling,entryBeamEnd,4.835,ceilingFinishTop,[241,235,224,3]);
+        box("entryCeilingFinish",westInside,-.03,finishedCeiling,entryBeamEnd,southWallInside,ceilingFinishTop,[241,235,224,3]);
 
         // The retained wall and doorway to the living room use the measured jamb and sill bands.
         const oldDivider=3.089, moved=sideEnd-oldDivider;
@@ -3120,10 +3125,9 @@ function buildSecondFloor(data){
         const tileDepth=.004, frontBeamInside=-.264;
         box("livingEntryTiles",sideEnd-tileDepth,-.03,ceilingFinishTop,sideEnd,4.835,entryCeiling,entryPaint);
         data.layers.entryTileBands=[];
-        const finishBand="entryTileBands", paintDepth=.001;
+        const finishBand="entryTileBands";
         // Fill the shallow wall returns where the living room meets the high windows.
         box(finishBand,sideEnd,-.03,0,sideWallEnd,0,3.60,entryPaint);
-        box(finishBand,westInside,-.03,beamSill-paintDepth,frontBeamInside,4.835,beamSill,entryPaint);
         box("entryTileBands",frontBeamInside,-.03,beamSill,
             frontBeamInside+tileDepth,4.835,entryCeiling,entryPaint);
         for(const [lo,hi] of [[-.03,-.027],[4.832,4.835]]){
@@ -5374,6 +5378,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=52c200fe42b0fd25" defer></script>
+    <script src="./check-version.js?v=981d06b2b535ba5c" defer></script>
 </body>
 </html>

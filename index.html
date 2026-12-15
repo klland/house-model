@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="9ba32a2e2c97663e">
+    <meta name="model-revision" content="e33b19f22bd51139">
 </head>
 <body>
 <header class="shell-header">
@@ -3134,7 +3134,7 @@ function buildSecondFloor(data){
         // Clear the full-length bench at the north cabinet while retaining the west wall fit.
         const northCabinetEnd=fitHall(Math.max(...data.layers.northCab.map(b=>b[3])));
         const northCabinetScale=(sideEnd-.24-westInside)/(northCabinetEnd-westInside);
-        const tileWest=wallPlane+windowFrameDepth/2, tileEdge=tileWest+1.41;
+        const tileWest=wallPlane+windowFrameDepth/2, tileEdge=tileWest+2.41;
         const shoeCabinetWest=-.26, shoeCabinetEast=1.925;
         const shoeCabinetStart=entryPierEnd+.001, shoeCabinetEnd=tileEdge;
         const shoeCabinet="southCab";
@@ -5373,6 +5373,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=9ba32a2e2c97663e" defer></script>
+    <script src="./check-version.js?v=e33b19f22bd51139" defer></script>
 </body>
 </html>

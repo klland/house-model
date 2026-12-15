@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="7a1bc0cdf6e690d5">
+    <meta name="model-revision" content="9b2776e5d6b5bbf7">
 </head>
 <body>
 <header class="shell-header">
@@ -3212,7 +3212,7 @@ function buildSecondFloor(data){
         // Add a separate cabinet at the north end of the low cabinet, open toward the living room.
         const northOpenCabinet="northOpenCabinet";
         const northCabinet=geometryBounds(data.layers.northCab,data.polygons.northCab??[]);
-        const [cabWest,cabNorth,cabEast,cabSouth]=[northCabinet[3],northCabinet[1],dividerEnd-.003,northCabinet[4]];
+        const [cabWest,cabNorth,cabEast,cabSouth]=[northCabinet[3],northCabinet[1],dividerEnd,northCabinet[4]];
         const cabBottom=winSill, cabTop=northCabinet[5], board=.018;
         const shell=[237,233,223,0];
         data.layers[northOpenCabinet]=[];
@@ -3260,10 +3260,11 @@ function buildSecondFloor(data){
             if(part===openingBack||isNicheTrim)part.splice(6,4,...nicheFinish);
         }
         // Bring the exposed side panels past the wall return and flush with the niche lining.
-        const sidePanelInside=openingBack[4];
+        const sidePanelInside=openingBack[4], lowerBackFace=cabEast-.30;
         for(const [bottom,top] of [[cabBottom,counter[2]],[topLip[5],cabTop]]){
             box(northOpenCabinet,cabWest+board,sidePanelInside-board,bottom,cabEast,sidePanelInside,top,shell);
-            box(northOpenCabinet,cabWest,sidePanelInside,bottom,cabWest+board,doorFace-board,top,nicheFinish);
+            const backFace=bottom===cabBottom?lowerBackFace:cabWest+board;
+            box(northOpenCabinet,backFace-board,sidePanelInside,bottom,backFace,doorFace-board,top,nicheFinish);
             box(northOpenCabinet,endDoor,doorFace-board,bottom,cabEast,doorFace,top,shell);
         }
         // Continue the same niche finish through the corner.
@@ -3274,7 +3275,7 @@ function buildSecondFloor(data){
         const upperPitch=(upperDoorTop-upperDoorBottom)/3;
         const upperDoorBack=cabEast-board, reveal=.002;
         for(const z of [cabBottom,(cabBottom+counter[2])/2]){
-            box(northOpenCabinet,cabWest,sidePanelInside,z,cabEast,doorFace-board,z+board,nicheFinish);
+            box(northOpenCabinet,lowerBackFace,sidePanelInside,z,cabEast,doorFace-board,z+board,nicheFinish);
         }
         for(const z of [upperDoorBottom+upperPitch,upperDoorBottom+2*upperPitch]){
             box(northOpenCabinet,cabWest,sidePanelInside,z,upperDoorBack,doorFace-board,z+board,nicheFinish);
@@ -3783,7 +3784,7 @@ function populateSizeCatalog(){
     }
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","左兩格上下連接，開放區離地 100～160 cm"],
-        ["一樓","外廳","東櫃","northOpenCabinet","上段門板，下段開放，中段離地 100～160 cm 貫通"],
+        ["一樓","外廳","東櫃","northOpenCabinet","上段門板，下段開放淨深 30 cm，中段離地 100～160 cm 貫通"],
         ["一樓","外廳","南側格柵鞋櫃","southCab","上八格淨高各 21 cm，最下格淨高 27.5 cm"],
         ["一樓","客廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
@@ -5342,6 +5343,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=7a1bc0cdf6e690d5" defer></script>
+    <script src="./check-version.js?v=9b2776e5d6b5bbf7" defer></script>
 </body>
 </html>

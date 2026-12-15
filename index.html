@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="13ab5a4f13d84d5e">
+    <meta name="model-revision" content="db1fab9aecdfd2dc">
 </head>
 <body>
 <header class="shell-header">
@@ -2962,8 +2962,10 @@ function buildSecondFloor(data){
         coatWindowReveal("outerWallFinish","y",[sideLightLeft,doorLeft,0,doorHead],westOutside-.001,frontFrameFace,false);
         const entryPierEnd=westInside+.12, entryPierWidth=.16;
         data.layers.entryPosts=[];
+        const interiorFrameFace=wallPlane+windowFrameDepth/2;
         for(const [lo,hi] of [[northJamb-.40,northJamb],[southJamb,southJamb+.40]]){
-            box("entryPosts",westOutside,lo,-.22,westInside,hi,entryCeiling,entryConcreteCoating);
+            box("entryPosts",westOutside,lo,-.22,interiorFrameFace,hi,entryCeiling,entryConcreteCoating);
+            box("entryPosts",interiorFrameFace,lo,-.22,westInside,hi,entryCeiling,entryPaint);
         }
         for(const [lo,hi] of [[-.03,-.03+entryPierWidth],[4.835-entryPierWidth,4.835]]){
             box("entryPosts",westInside,lo,0,entryPierEnd,hi,entryCeiling,entryPaint);
@@ -5370,6 +5372,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=13ab5a4f13d84d5e" defer></script>
+    <script src="./check-version.js?v=db1fab9aecdfd2dc" defer></script>
 </body>
 </html>

@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="0ff433563647bedf">
+    <meta name="model-revision" content="ba5ea6b9e484f9bf">
 </head>
 <body>
 <header class="shell-header">
@@ -3325,23 +3325,6 @@ function buildSecondFloor(data){
             shelf[2]=shelf[5]-thickness;
         }
 
-        // Add one bay to the east, ending below the left edge of the south window.
-        const shoeParts=data.layers[shoeCabinet];
-        const endPanel=shoeParts.find(b=>b[3]===shoeCabinetEnd&&b[5]===sideCabinetTop&&b[4]===southWallInside);
-        const backPanel=shoeParts.find(b=>b[0]===shoeCabinetStart&&b[3]===shoeCabinetEnd&&b[5]===sideCabinetTop);
-        const extensionWidth=sideWindowEnd-shoeCabinetEnd;
-        const endPanelWidth=endPanel[3]-endPanel[0];
-        for(const part of [...shoeShelves,backPanel]){
-            shoeParts.push([shoeCabinetEnd,...part.slice(1,3),sideWindowEnd,...part.slice(4)]);
-        }
-        shoeParts.push([sideWindowEnd-endPanelWidth,...endPanel.slice(1,3),sideWindowEnd,...endPanel.slice(4)]);
-        const feet=shoeParts.filter(b=>b[9]===4).sort((a,b)=>a[0]-b[0]).slice(-2);
-        const footSpan=feet[1][3]-feet[0][0], footStart=shoeCabinetEnd+(extensionWidth-footSpan)/2;
-        for(const foot of feet){
-            const offset=footStart-feet[0][0];
-            shoeParts.push([foot[0]+offset,...foot.slice(1,3),foot[3]+offset,...foot.slice(4)]);
-        }
-
         // Keep the timber grille on two equal push-to-open doors with a central joint.
         const oldShoeFaces=new Set([...shoeDoorFaces,...shoeDoorSeams]);
         data.layers[shoeCabinet]=data.layers[shoeCabinet].filter(b=>!oldShoeFaces.has(b));
@@ -3350,7 +3333,7 @@ function buildSecondFloor(data){
         const doorFront=Math.min(...shoeDoorSeams.map(b=>b[1]));
         const doorBack=Math.max(...shoeDoorFaces.map(b=>b[4]));
         const doorStart=Math.min(...shoeDoorFaces.map(b=>b[0]));
-        const doorEnd=Math.max(...shoeDoorFaces.map(b=>b[3]))+extensionWidth;
+        const doorEnd=Math.max(...shoeDoorFaces.map(b=>b[3]));
         const doorEdges=[doorStart,(doorStart+doorEnd)/2,doorEnd];
         const grilleWood=[195,164,130,53], grilleFrame=[56,49,43,0];
         const grilleRail=.012, doorGap=.004;
@@ -5394,6 +5377,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=0ff433563647bedf" defer></script>
+    <script src="./check-version.js?v=ba5ea6b9e484f9bf" defer></script>
 </body>
 </html>

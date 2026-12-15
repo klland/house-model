@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="5f7c659c10ca74ed">
+    <meta name="model-revision" content="34c98507fb23fe71">
 </head>
 <body>
 <header class="shell-header">
@@ -2903,7 +2903,8 @@ function buildSecondFloor(data){
         const doorHead=2.20, sideStart=measuredSideStart, sideEnd=measuredSideEnd;
         const sideWindowSill=beamSill-sideWindowHeight;
         const sideWindow=[sideStart,sideEnd,sideWindowSill,beamSill];
-        const dividerEnd=sideEnd+.181;
+        const pillarDepth=.28, pillarFront=westInside+2.65;
+        const dividerEnd=pillarFront+pillarDepth;
         const glass=[190,210,204,5], gray=[62,64,64,0];
         const fixedWindow=(key,axis,a,b,plane,sill,head,divided=false)=>joinery(
             axis,a,b,plane,sill,head,{panels:[[sill+.043,head-.043,glass,divided]]},true,key,gray);
@@ -2959,9 +2960,13 @@ function buildSecondFloor(data){
         coatWindowReveal("outerWallFinish","y",horizontalWindow,westOutside-.001,frontFrameFace);
         // The sidelight shares its right edge with the door frame.
         coatWindowReveal("outerWallFinish","y",[sideLightLeft,doorLeft,0,doorHead],westOutside-.001,frontFrameFace,false);
+        const entryPierEnd=westInside+.12, entryPierWidth=.16;
         data.layers.entryPosts=[];
         for(const [lo,hi] of [[northJamb-.40,northJamb],[southJamb,southJamb+.40]]){
-            box("entryPosts",westOutside,lo,-.22,sideStart,hi,entryCeiling,entryConcreteCoating);
+            box("entryPosts",westOutside,lo,-.22,westInside,hi,entryCeiling,entryConcreteCoating);
+        }
+        for(const [lo,hi] of [[-.03,-.03+entryPierWidth],[4.835-entryPierWidth,4.835]]){
+            box("entryPosts",westInside,lo,0,entryPierEnd,hi,entryCeiling,entryPaint);
         }
         // Reuse the original front beam position and show the 33 cm drop below the ceiling.
         const beamKey="entryBeams";
@@ -3007,11 +3012,10 @@ function buildSecondFloor(data){
 
         // The retained wall and doorway to the living room use the measured jamb and sill bands.
         const oldDivider=3.089, moved=sideEnd-oldDivider;
-        const innerWindow=[.26,2.91,.46,3.12], innerDoor=[3.39,4.64];
+        const innerWindow=[.26,2.91,.45,3.12], innerDoor=[innerWindow[1]+.46,4.64];
         const moveDivider=b=>[b[0]+moved,b[1],b[2],b[3]+moved,b[4],b[5],...b.slice(6)];
         const keepOriginalDoor=data.layers.beforeDivider.filter(b=>b[1]>=3.46&&b[5]<=3.19);
         const pillarNorth=innerWindow[1], pillarSouth=innerDoor[0], pillarCenter=(pillarNorth+pillarSouth)/2;
-        const pillarFront=dividerEnd-.30;
         data.layers.livingEntryPosts=[];
         box("livingEntryPosts",pillarFront,pillarNorth,0,dividerEnd,pillarSouth,entryCeiling,entryPaint);
         for(const [key,finish] of [["livingEntryTiles",entryPaint],["livingEntryTilesActual",originalPier]]){
@@ -3117,10 +3121,6 @@ function buildSecondFloor(data){
         box(finishBand,sideEnd,-.03,0,sideWallEnd,0,3.60,entryPaint);
         box(finishBand,sideEnd,4.80,0,sideWallEnd,4.835,3.60,entryPaint);
         box(finishBand,westInside,-.03,beamSill-paintDepth,frontBeamInside,4.835,beamSill,entryPaint);
-        for(const [lo,hi,faceStart] of [[-.03,northJamb,northJamb],[southJamb,4.835,southJamb-paintDepth]]){
-            box(finishBand,sideStart,lo,0,sideStart+paintDepth,hi,entryCeiling,entryPaint);
-            box(finishBand,westInside,faceStart,0,sideStart,faceStart+paintDepth,entryCeiling,entryPaint);
-        }
         box("entryTileBands",frontBeamInside,-.03,beamSill,
             frontBeamInside+tileDepth,4.835,entryCeiling,entryPaint);
         for(const [lo,hi] of [[-.03,-.027],[4.832,4.835]]){
@@ -3134,7 +3134,7 @@ function buildSecondFloor(data){
         const northCabinetScale=(sideEnd-.24-westInside)/(northCabinetEnd-westInside);
         const shoeCabinetWest=-.26, shoeCabinetEast=1.925, shoeBenchWest=2.235;
         const extendedShoeCabinetEast=shoeBenchWest-.02;
-        const shoeCabinetStart=sideStart+.001, shoeCabinetEnd=fitHall(extendedShoeCabinetEast);
+        const shoeCabinetStart=entryPierEnd+.001, shoeCabinetEnd=fitHall(extendedShoeCabinetEast);
         const shoeCabinet="southCab";
         const fitShoeCabinet=x=>x>=shoeCabinetWest&&x<=shoeCabinetEast
             ?shoeCabinetStart+(x-shoeCabinetWest)/(shoeCabinetEast-shoeCabinetWest)*(shoeCabinetEnd-shoeCabinetStart)
@@ -5346,6 +5346,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=5f7c659c10ca74ed" defer></script>
+    <script src="./check-version.js?v=34c98507fb23fe71" defer></script>
 </body>
 </html>

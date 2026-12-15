@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="981d06b2b535ba5c">
+    <meta name="model-revision" content="dd6bc66046064991">
 </head>
 <body>
 <header class="shell-header">
@@ -2898,7 +2898,9 @@ function buildSecondFloor(data){
         const finishedCeiling=beamSill, ceilingDrop=entryCeiling-finishedCeiling;
         const westOutside=measuredWestOutside, westInside=-.41, wallPlane=(westOutside+westInside)/2;
         const sideWindowHeight=.60, westGlazingShortSide=.45;
-        const northJamb=.32, southJamb=4.52, doorWidth=1.25;
+        const southWallInside=4.80, entryPierWidth=.16, entryPierEnd=westInside+.12;
+        const southPierFace=southWallInside-entryPierWidth;
+        const northJamb=.32, southJamb=southPierFace, doorWidth=1.25;
         const doorLeft=southJamb-doorWidth, sideLightLeft=doorLeft-westGlazingShortSide;
         const doorHead=2.20, sideStart=measuredSideStart, sideEnd=measuredSideEnd;
         const sideWindowSill=beamSill-sideWindowHeight;
@@ -2920,9 +2922,9 @@ function buildSecondFloor(data){
             strip(left+depth,head-depth,right-depth,head);
         }
 
-        // The 420 cm opening is measured between the two front piers.
         const horizontalWindowWidth=1.35, horizontalWindowHeight=.50, horizontalWindowSill=1.31;
-        const horizontalWindowStart=northJamb+(sideLightLeft-northJamb-horizontalWindowWidth)/2;
+        const horizontalWindowCenter=1.57;
+        const horizontalWindowStart=horizontalWindowCenter-horizontalWindowWidth/2;
         const horizontalWindow=[horizontalWindowStart,horizontalWindowStart+horizontalWindowWidth,
             horizontalWindowSill,horizontalWindowSill+horizontalWindowHeight];
         const frontOpenings=[horizontalWindow,[sideLightLeft,doorLeft,0,doorHead],
@@ -2960,15 +2962,13 @@ function buildSecondFloor(data){
         coatWindowReveal("outerWallFinish","y",horizontalWindow,westOutside-.001,frontFrameFace);
         // The sidelight shares its right edge with the door frame.
         coatWindowReveal("outerWallFinish","y",[sideLightLeft,doorLeft,0,doorHead],westOutside-.001,frontFrameFace,false);
-        const southWallInside=4.80;
-        const entryPierEnd=westInside+.12, entryPierWidth=.16;
         data.layers.entryPosts=[];
         const interiorFrameFace=wallPlane+windowFrameDepth/2;
-        for(const [lo,hi] of [[northJamb-.40,northJamb],[southJamb,southJamb+.40]]){
+        for(const [lo,hi] of [[northJamb-.40,northJamb],[southPierFace,4.92]]){
             box("entryPosts",westOutside,lo,-.22,interiorFrameFace,hi,entryCeiling,entryConcreteCoating);
             box("entryPosts",interiorFrameFace,lo,-.22,westInside,hi,entryCeiling,entryPaint);
         }
-        for(const [lo,hi] of [[-.03,-.03+entryPierWidth],[southWallInside-entryPierWidth,southWallInside]]){
+        for(const [lo,hi] of [[-.03,-.03+entryPierWidth],[southPierFace,southWallInside]]){
             box("entryPosts",westInside,lo,0,entryPierEnd,hi,entryCeiling,entryPaint);
         }
         // Reuse the original front beam position and show the 33 cm drop below the ceiling.
@@ -3467,7 +3467,7 @@ function buildSecondFloor(data){
             westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
             westDoor:{width:doorWidth,height:doorHead,panelCount:1,fixedSideWidth:westGlazingShortSide,transomHeight:0},
             entryTileWidthAtDoor:doorWidth,
-            measuredEntry:{westWidth:4.20,sideOpening:measuredSideOpening,ceilingHeight:entryCeiling,finishedCeiling,
+            measuredEntry:{westWidth:southJamb-northJamb,sideOpening:measuredSideOpening,ceilingHeight:entryCeiling,finishedCeiling,
                 beamHeight:beamSill,sideWindowHeight,sideWindowSill,sideWindowHead:beamSill,
                 livingWallX:sideEnd,livingWallEnd:dividerEnd}
         });
@@ -5378,6 +5378,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=981d06b2b535ba5c" defer></script>
+    <script src="./check-version.js?v=dd6bc66046064991" defer></script>
 </body>
 </html>

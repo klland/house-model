@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="da8d755d63abebc8">
+    <meta name="model-revision" content="13ab5a4f13d84d5e">
 </head>
 <body>
 <header class="shell-header">
@@ -3555,14 +3555,25 @@ function shortenWestEnd(model,upper){
         sideN:[.53,null],sideS:[.53,null],
         coffee:[.83,1.32]
     };
+    const seatDepth=.53;
+    const seatFacing={bench:[0,1],seatNW:[1,1],seatNE:[1,1],seatSW:[1,-1],seatSE:[1,-1]};
     for(const [key,[,room]] of Object.entries(model.objects)){
         if(room==="外廳")remapLayer(key,translateFront);
         if(room==="客廳"){
             const [west,north,,east,south]=bounds(model.layers[key]);
             const x=(west+east)/2, y=(north+south)/2;
             const [width,depth]=measuredFurniture[key]??[];
-            const xScale=width?width/(east-west):1;
-            const yScale=depth?depth/(south-north):1;
+            const scale=[width?width/(east-west):1,depth?depth/(south-north):1];
+            const facing=seatFacing[key];
+            if(facing){
+                const [axis,direction]=facing;
+                const front=axis+(direction===1?3:0);
+                const cushion=model.layers[key].find(b=>b[9]===4&&b[2]===.437);
+                const slats=model.layers[key].filter(b=>b[2]===.596&&b[5]===.931);
+                const back=Math.max(...slats.map(b=>direction*b[front]));
+                scale[axis]=seatDepth/(direction*cushion[front]-back);
+            }
+            const [xScale,yScale]=scale;
             const targetX=groundX(x);
             remapLayer(key,value=>targetX+(value-x)*xScale);
             for(const box of model.layers[key]){
@@ -5359,6 +5370,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=da8d755d63abebc8" defer></script>
+    <script src="./check-version.js?v=13ab5a4f13d84d5e" defer></script>
 </body>
 </html>

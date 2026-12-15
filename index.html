@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="910f086b391a6a37">
+    <meta name="model-revision" content="0ff433563647bedf">
 </head>
 <body>
 <header class="shell-header">
@@ -3342,17 +3342,16 @@ function buildSecondFloor(data){
             shoeParts.push([foot[0]+offset,...foot.slice(1,3),foot[3]+offset,...foot.slice(4)]);
         }
 
-        // Use the same full-height framed timber grille for every shoe-cabinet door.
+        // Keep the timber grille on two equal push-to-open doors with a central joint.
         const oldShoeFaces=new Set([...shoeDoorFaces,...shoeDoorSeams]);
         data.layers[shoeCabinet]=data.layers[shoeCabinet].filter(b=>!oldShoeFaces.has(b));
         const grilleBottom=Math.min(...shoeDoorFaces.map(b=>b[2]));
         const grilleTop=Math.max(...shoeDoorFaces.map(b=>b[5]));
         const doorFront=Math.min(...shoeDoorSeams.map(b=>b[1]));
         const doorBack=Math.max(...shoeDoorFaces.map(b=>b[4]));
-        const doorEdges=[Math.min(...shoeDoorFaces.map(b=>b[0])),
-            ...shoeDoorSeams.filter(b=>b[2]<1).map(b=>(b[0]+b[3])/2).sort((a,b)=>a-b),
-            Math.max(...shoeDoorFaces.map(b=>b[3]))];
-        doorEdges.push(doorEdges.at(-1)+extensionWidth);
+        const doorStart=Math.min(...shoeDoorFaces.map(b=>b[0]));
+        const doorEnd=Math.max(...shoeDoorFaces.map(b=>b[3]))+extensionWidth;
+        const doorEdges=[doorStart,(doorStart+doorEnd)/2,doorEnd];
         const grilleWood=[195,164,130,53], grilleFrame=[56,49,43,0];
         const grilleRail=.012, doorGap=.004;
         for(let door=0;door<doorEdges.length-1;door++){
@@ -3837,7 +3836,7 @@ function populateSizeCatalog(){
     for(const [floor,room,name,key,note] of [
         ["一樓","外廳","北側窗下置物櫃","northCab","左兩格上下連接，開放區離地 100～160 cm"],
         ["一樓","外廳","東櫃","northOpenCabinet","上段門板，下段開放淨深 30 cm，中段離地 100～160 cm 貫通"],
-        ["一樓","外廳","南側格柵鞋櫃","southCab","上八格淨高各 21 cm，最下格淨高 27.5 cm"],
+        ["一樓","外廳","南側格柵鞋櫃","southCab","兩片對開按壓門，上八格淨高各 21 cm，最下格淨高 27.5 cm"],
         ["一樓","客廳","柱面全身鏡","livingEntryMirror","改造後"],
         ["一樓","客廳","電視櫃及兩側玻璃高櫃","tv","整組"],
         ["一樓","外廳","柱面雙排掛衣架","livingEntryPegboard","改造後"],
@@ -5395,6 +5394,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=910f086b391a6a37" defer></script>
+    <script src="./check-version.js?v=0ff433563647bedf" defer></script>
 </body>
 </html>

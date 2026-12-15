@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="976893fbf77fdab2">
+    <meta name="model-revision" content="11a7f8dccdd61795">
 </head>
 <body>
 <header class="shell-header">
@@ -3014,10 +3014,11 @@ function buildSecondFloor(data){
 
         // The retained wall and doorway to the living room use the measured jamb and sill bands.
         const oldDivider=3.089, moved=sideEnd-oldDivider;
-        const innerWindow=[.26,2.91,.45,3.12], innerDoor=[innerWindow[1]+.46,4.64];
+        const southWallInside=4.80, pillarSouth=southWallInside-1.37;
+        const pillarNorth=pillarSouth-.46, pillarCenter=(pillarNorth+pillarSouth)/2;
+        const innerWindow=[.26,pillarNorth,.45,3.12], innerDoor=[pillarSouth,4.64];
         const moveDivider=b=>[b[0]+moved,b[1],b[2],b[3]+moved,b[4],b[5],...b.slice(6)];
         const keepOriginalDoor=data.layers.beforeDivider.filter(b=>b[1]>=3.46&&b[5]<=3.19);
-        const pillarNorth=innerWindow[1], pillarSouth=innerDoor[0], pillarCenter=(pillarNorth+pillarSouth)/2;
         data.layers.livingEntryPosts=[];
         box("livingEntryPosts",pillarFront,pillarNorth,0,dividerEnd,pillarSouth,entryCeiling,entryPaint);
         for(const [key,finish] of [["livingEntryTiles",entryPaint],["livingEntryTilesActual",originalPier]]){
@@ -3108,7 +3109,7 @@ function buildSecondFloor(data){
         }
         // Connect the retained joinery to both side-wall returns.
         box(beforeDivider,sideEnd,0,0,dividerEnd,winLeft,beamSill,entryPaint);
-        box(beforeDivider,sideEnd,doorJambEnd,0,dividerEnd,4.80,beamSill,entryPaint);
+        box(beforeDivider,sideEnd,doorJambEnd,0,dividerEnd,southWallInside,beamSill,entryPaint);
         data.layers.livingEntryBeam=[];
         box("livingEntryBeam",sideEnd,-.03,ceilingFinishTop,entryBeamEnd,4.835,3.60,entryPaint);
         data.layers.livingEntryBeamActual=[];
@@ -3121,7 +3122,7 @@ function buildSecondFloor(data){
         const finishBand="entryTileBands", paintDepth=.001;
         // Fill the shallow wall returns where the living room meets the high windows.
         box(finishBand,sideEnd,-.03,0,sideWallEnd,0,3.60,entryPaint);
-        box(finishBand,sideEnd,4.80,0,sideWallEnd,4.835,3.60,entryPaint);
+        box(finishBand,sideEnd,southWallInside,0,sideWallEnd,4.835,3.60,entryPaint);
         box(finishBand,westInside,-.03,beamSill-paintDepth,frontBeamInside,4.835,beamSill,entryPaint);
         box("entryTileBands",frontBeamInside,-.03,beamSill,
             frontBeamInside+tileDepth,4.835,entryCeiling,entryPaint);
@@ -5373,6 +5374,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=976893fbf77fdab2" defer></script>
+    <script src="./check-version.js?v=11a7f8dccdd61795" defer></script>
 </body>
 </html>

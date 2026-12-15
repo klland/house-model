@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="db1fab9aecdfd2dc">
+    <meta name="model-revision" content="b31f8fa339260b77">
 </head>
 <body>
 <header class="shell-header">
@@ -3368,10 +3368,9 @@ function buildSecondFloor(data){
             }
         }
 
-        // Keep the diagonal aligned with the end of the shoe cabinet.
-        const tileEdge=fitHall(extendedShoeCabinetEast), tileBorder=.009;
-        const tileSouth=4.835, tileStraightRun=.75;
         const tileWest=wallPlane+windowFrameDepth/2;
+        const tileEdge=tileWest+1.41, tileBorder=.009;
+        const tileSouth=4.835, tileStraightRun=.75;
         // Measure the turn from the straight edge, which runs along the y axis.
         const tileTurn=60*Math.PI/180;
         const chamferSlope=1/Math.tan(tileTurn);
@@ -3379,8 +3378,11 @@ function buildSecondFloor(data){
         function tileFootprint(inset){
             const north=doorLeft+inset, east=tileEdge-inset;
             const diagonal=chamfer+inset*Math.hypot(1,chamferSlope), south=tileSouth-inset;
-            return [[tileWest,north],[(north-diagonal)/chamferSlope,north],[east,diagonal+chamferSlope*east],
-                [east,south],[tileWest,south]];
+            const northIntersection=(north-diagonal)/chamferSlope;
+            const diagonalEnd=northIntersection>tileWest
+                ?[[tileWest,north],[northIntersection,north]]
+                :[[tileWest,diagonal+chamferSlope*tileWest]];
+            return [...diagonalEnd,[east,diagonal+chamferSlope*east],[east,south],[tileWest,south]];
         }
         const [, ,sample]=data.polygons.entry;
         const [border,grout]=data.polygons.entry;
@@ -3415,7 +3417,7 @@ function buildSecondFloor(data){
             [-hexHalfWidth,-hexHalfHeight],[0,-hexRadius],[hexHalfWidth,-hexHalfHeight]
         ];
         // Place a hex corner at the inside edge of the turn so its two sides meet the trim.
-        const [turnX,turnY]=tileOutline[2];
+        const [turnX,turnY]=tileOutline.at(-3);
         const centerX=turnX-hexHalfWidth, centerY=turnY+hexHalfHeight;
         const firstRow=Math.ceil((doorLeft-hexRadius-centerY)/rowPitch);
         for(let row=firstRow;centerY+row*rowPitch<=tileSouth+hexRadius;row++){
@@ -3455,7 +3457,7 @@ function buildSecondFloor(data){
         data.cameras.push(
             {name:"客廳｜柱面全身鏡",detailView:"mirror",eye:[dividerEnd+1.35,3.96,1.55],target:[dividerEnd,pillarCenter,.94],fov:94},
             {name:"外廳｜柱面雙排掛衣架",detailView:"pegboard",eye:[sideEnd-1.35,3.80,1.65],target:[pillarFront,pillarCenter,1.60],fov:65},
-            {name:"玄關｜格柵鞋櫃",detailView:"coat",eye:[tileEdge-.34,2.62,1.56],target:[tileEdge-.22,4.66,1.24],fov:106}
+            {name:"玄關｜格柵鞋櫃",detailView:"coat",eye:[shoeCabinetEnd-.34,2.62,1.56],target:[shoeCabinetEnd-.22,4.66,1.24],fov:106}
         );
         Object.assign(data.designDimensions,{
             westWindow:{sillAboveFinishedFloor:horizontalWindowSill,width:horizontalWindowWidth,height:horizontalWindowHeight},
@@ -5372,6 +5374,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=db1fab9aecdfd2dc" defer></script>
+    <script src="./check-version.js?v=b31f8fa339260b77" defer></script>
 </body>
 </html>

@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="dd6bc66046064991">
+    <meta name="model-revision" content="093dd156dcba496b">
 </head>
 <body>
 <header class="shell-header">
@@ -2902,7 +2902,7 @@ function buildSecondFloor(data){
         const southPierFace=southWallInside-entryPierWidth;
         const northJamb=.32, southJamb=southPierFace, doorWidth=1.25;
         const doorLeft=southJamb-doorWidth, sideLightLeft=doorLeft-westGlazingShortSide;
-        const doorHead=2.20, sideStart=measuredSideStart, sideEnd=measuredSideEnd;
+        const doorHead=2.20, sideEnd=measuredSideEnd;
         const sideWindowSill=beamSill-sideWindowHeight;
         const ceilingFinishTop=finishedCeiling+.03;
         const pillarDepth=.28, pillarFront=westInside+2.65;
@@ -2989,8 +2989,8 @@ function buildSecondFloor(data){
                 data.layers[key]=clearSlab(data.layers[key],sideBounds,-.228,3.60);
             }
             const isNorth=side==="north";
-            // Preserve the measured opening width and start the south window at the corner pier.
-            const windowStart=isNorth?sideStart:entryPierEnd;
+            // Both side windows start at their corner piers and keep their measured width.
+            const windowStart=entryPierEnd;
             const windowEnd=windowStart+measuredSideOpening;
             const sideWindow=[windowStart,windowEnd,sideWindowSill,beamSill];
             box(side,westOutside,lo,-.218,windowEnd,hi,sideWindowSill,entryPaint);
@@ -5378,6 +5378,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=dd6bc66046064991" defer></script>
+    <script src="./check-version.js?v=093dd156dcba496b" defer></script>
 </body>
 </html>

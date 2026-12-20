@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="21debe93aca56554">
+    <meta name="model-revision" content="52dffc4a5825c927">
 </head>
 <body>
 <header class="shell-header">
@@ -3354,16 +3354,16 @@ function buildSecondFloor(data){
             }
         }
 
-        const sampleWood=[154,129,114,56]; // KS082 grey-brown wood sample
-        const sampleSolid=[154,129,114,0];
-        const sampleJoint=[130,109,96,0];
+        const sampleWood=[158,128,104,56]; // Recalibrated from the cabinet close-up
+        const sampleSolid=[158,128,104,0];
+        const sampleJoint=[134,108,88,0];
         const cabinetFinishes=new Map([
             ["237,233,223,0",sampleWood],["227,222,210,0",sampleWood],
             ["206,201,188,0",sampleWood],["163,153,136,0",sampleSolid],
             ["182,155,124,2",sampleWood],["222,216,205,0",sampleSolid],
             ["166,157,145,0",sampleJoint],
             ["173,150,121,2",sampleWood],["181,155,123,2",sampleWood],
-            ["173,149,120,2",sampleWood],["195,164,130,53",[154,129,114,53]]
+            ["173,149,120,2",sampleWood],["195,164,130,53",[158,128,104,53]]
         ]);
         for(const key of ["northCab",northOpenCabinet,shoeCabinet]){
             for(const part of data.layers[key]){
@@ -3409,10 +3409,10 @@ function buildSecondFloor(data){
             },points);
         }
         data.polygons.entry=[
-            [entryOutline,border[1],border[2],[48,48,46],border[4],border[5]]
+            [entryOutline,border[1],border[2],[54,56,56],border[4],border[5]]
         ];
         const plankLength=.91, plankWidth=.31, halfJoint=.0012;
-        const plankColors=[[57,58,56],[62,63,61],[59,60,58]];
+        const plankColors=[[69,71,71],[73,75,75],[71,73,73]];
         for(let row=0;doorLeft+row*plankWidth<tileSouth;row++){
             const y=doorLeft+row*plankWidth;
             const firstX=tileWest-(row%3)*plankLength/3;
@@ -3655,7 +3655,7 @@ const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
 const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3],["6004-15",4]]);
-const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.941,.841,.706],[.738,.728,.679]];
+const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.894,.796,.702],[.738,.728,.679]];
 const firstFloorWood=new Set(["floor","rearWood"]);
 const whiteOakExtension=new Set(["roomReserve",rearBalcony.storeys[0].floors]);
 function floorFinishFor(key){
@@ -4024,6 +4024,9 @@ void main(){
     float fine=weather(fibers);
     float detail=1.-smoothstep(.36,1.4,max(fwidth(fibers.x),fwidth(fibers.y)));
     float grain=(coarse-.5)*(maple?.13:.071)+(fine-.5)*detail*(maple?.13:.058);
+    if(floorFinish==4){
+      grain+=.062*(weather(vec2(uv.x*1.5+seed*12.,grainY*45.))-.5);
+    }
     if(warmWood){
       float bands=weather(vec2(uv.x*1.6+seed*20.,grainY*18.));
       grain+=.10*(bands-.5)-.14*smoothstep(.62,.91,bands);
@@ -4195,7 +4198,9 @@ void main(){
     float mottling=.7*weather(stone*9.)+.3*weather(stone*43.);
     float flecks=weather(stone*190.)-.5;
     float detail=1.-smoothstep(.35,1.5,max(fwidth(stone.x),fwidth(stone.y))*190.);
-    color*=.91+.20*mottling+.13*flecks*detail;
+    float ridge=abs(weather(stone*vec2(5.,3.)+vec2(.54,-1.21))-.47);
+    float vein=(1.-smoothstep(.002,.025,ridge))*smoothstep(.45,.69,weather(stone*16.));
+    color*=.91+.20*mottling+.20*flecks*detail-.10*vein;
   }
   if(pat==54.){
     vec2 uv=abs(n.z)>.8?p.xy:(abs(n.x)>.5?p.yz:p.xz);
@@ -4222,7 +4227,8 @@ void main(){
     float drift=weather(wood*vec2(2.7,5.))-.5;
     float bands=weather(vec2(wood.x*3.,wood.y*23.+drift*1.2));
     float grain=weather(vec2(wood.x*13.,wood.y*165.+drift*4.));
-    color*=.96+.16*(bands-.5)+.12*(grain-.5);
+    float pores=weather(wood*vec2(36.,100.));
+    color*=.96+.13*(bands-.5)+.14*(grain-.5)+.08*(pores-.5);
   }
   if(pat==53.){
     float grain=p.y*1060.+sin(p.z*8.+sin(p.y*29.))*.97;
@@ -5391,6 +5397,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=21debe93aca56554" defer></script>
+    <script src="./check-version.js?v=52dffc4a5825c927" defer></script>
 </body>
 </html>

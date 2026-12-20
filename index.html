@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="6d4a84fa2e879397">
+    <meta name="model-revision" content="7eefac30679da219">
 </head>
 <body>
 <header class="shell-header">
@@ -249,7 +249,7 @@ canvas.moving{cursor:move}
                     <option value="original">原本木地板</option>
                     <option value="407">407 北歐秋楓</option>
                     <option value="405">405 北歐白橡</option>
-                    <option value="6004-15" selected>6004-15 淺灰木紋</option>
+                    <option value="6004-15" selected>6004-15 暖淺木色</option>
                     <option value="warm-wood">暖淺木色（新樣板）</option>
                 </select>
             </label>
@@ -3672,7 +3672,7 @@ const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
 const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3],["6004-15",4]]);
-const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.738,.728,.679]];
+const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.941,.841,.706],[.738,.728,.679]];
 const firstFloorWood=new Set(["floor","rearWood"]);
 const whiteOakExtension=new Set(["roomReserve",rearBalcony.storeys[0].floors]);
 function floorFinishFor(key){
@@ -3680,7 +3680,7 @@ function floorFinishFor(key){
     const finish=floorFinishes.get(floorMenu.value);
     if(firstFloorWood.has(key))return finish;
     if(whiteOakExtension.has(key)&&(finish===2||finish===4))return finish;
-    return finish===4&&key==="upperBedroomFloor"?finish:0;
+    return finish===4&&key==="upperBedroomFloor"?5:0;
 }
 const requestedFloor=new URLSearchParams(location.search).get("floor");
 if(floorFinishes.has(requestedFloor))floorMenu.value=requestedFloor;
@@ -4033,6 +4033,7 @@ void main(){
     bool warmWood=floorFinish==3;
     vec3 base=warmWood?${vectorLiteral(floorSampleColors[3])}:maple?${vectorLiteral(floorSampleColors[1])}:${vectorLiteral(floorSampleColors[2])};
     if(floorFinish==4)base=${vectorLiteral(floorSampleColors[4])};
+    if(floorFinish==5)base=${vectorLiteral(floorSampleColors[5])};
     float flow=weather(vec2(uv.x*3.+seed*19.,uv.y*2.));
     float grainY=uv.y+.11*(flow-.5);
     float coarse=weather(vec2(uv.x*2.+seed*13.,grainY*8.));
@@ -5401,6 +5402,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=6d4a84fa2e879397" defer></script>
+    <script src="./check-version.js?v=7eefac30679da219" defer></script>
 </body>
 </html>

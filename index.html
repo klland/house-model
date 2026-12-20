@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="0f26b039d6a6df7b">
+    <meta name="model-revision" content="c20cafbbd423d0d1">
 </head>
 <body>
 <header class="shell-header">
@@ -3379,24 +3379,18 @@ function buildSecondFloor(data){
             }
         }
 
-        const tileBorder=.009;
         const tileSouth=southWallInside, tileStraightRun=.75;
-        // Measure the turn from the straight edge, which runs along the y axis.
+        // Keep the existing 60-degree transition to the light floor.
         const tileTurn=60*Math.PI/180;
         const chamferSlope=1/Math.tan(tileTurn);
         const chamfer=tileSouth-tileStraightRun-chamferSlope*tileEdge;
-        function tileFootprint(inset){
-            const north=doorLeft+inset, east=tileEdge-inset;
-            const diagonal=chamfer+inset*Math.hypot(1,chamferSlope), south=tileSouth-inset;
-            const northIntersection=(north-diagonal)/chamferSlope;
-            const diagonalEnd=northIntersection>tileWest
-                ?[[tileWest,north],[northIntersection,north]]
-                :[[tileWest,diagonal+chamferSlope*tileWest]];
-            return [...diagonalEnd,[east,diagonal+chamferSlope*east],[east,south],[tileWest,south]];
-        }
-        const [, ,sample]=data.polygons.entry;
-        const [border,grout]=data.polygons.entry;
-        const tileOutline=tileFootprint(tileBorder);
+        const northIntersection=(doorLeft-chamfer)/chamferSlope;
+        const diagonalEnd=northIntersection>tileWest
+            ?[[tileWest,doorLeft],[northIntersection,doorLeft]]
+            :[[tileWest,chamfer+chamferSlope*tileWest]];
+        const entryOutline=[...diagonalEnd,[tileEdge,chamfer+chamferSlope*tileEdge],
+            [tileEdge,tileSouth],[tileWest,tileSouth]];
+        const [border,,sample]=data.polygons.entry;
         function clipFootprint(points,outline){
             return outline.reduce((tile,[ax,ay],i)=>{
                 const [bx,by]=outline[(i+1)%outline.length];
@@ -3415,33 +3409,21 @@ function buildSecondFloor(data){
             },points);
         }
         data.polygons.entry=[
-            [tileFootprint(0),border[1],border[2],[65,65,62],border[4],border[5]],
-            [tileOutline,grout[1],grout[2],[142,139,131],grout[4],grout[5]]
+            [entryOutline,border[1],border[2],[48,48,46],border[4],border[5]]
         ];
-        const tileColors=[[63,64,62],[60,61,59],[58,59,57],[62,63,61]];
-        // Leave enough space for the grout to remain visible in the mobile preview.
-        const hexRadius=.1575, hexPitchRadius=.1635;
-        const hexHalfHeight=hexRadius/2, hexHalfWidth=Math.sqrt(3)*hexHalfHeight;
-        const columnPitch=Math.sqrt(3)*hexPitchRadius, rowPitch=1.5*hexPitchRadius;
-        const offsets=[
-            [hexHalfWidth,hexHalfHeight],[0,hexRadius],[-hexHalfWidth,hexHalfHeight],
-            [-hexHalfWidth,-hexHalfHeight],[0,-hexRadius],[hexHalfWidth,-hexHalfHeight]
-        ];
-        // Place a hex corner at the inside edge of the turn so its two sides meet the trim.
-        const [turnX,turnY]=tileOutline.at(-3);
-        const centerX=turnX-hexHalfWidth, centerY=turnY+hexHalfHeight;
-        const firstRow=Math.ceil((doorLeft-hexRadius-centerY)/rowPitch);
-        for(let row=firstRow;centerY+row*rowPitch<=tileSouth+hexRadius;row++){
-            const y=centerY+row*rowPitch;
-            const rowX=centerX+(row%2)*columnPitch/2;
-            const firstColumn=Math.ceil((tileWest-hexHalfWidth-rowX)/columnPitch);
-            for(let column=firstColumn;rowX+column*columnPitch<=tileEdge+hexHalfWidth;column++){
-                const x=rowX+column*columnPitch;
-                const hexagon=offsets.map(([dx,dy])=>[x+dx,y+dy]);
-                const points=clipFootprint(hexagon,tileOutline);
+        const plankLength=.91, plankWidth=.31, halfJoint=.0012;
+        const plankColors=[[57,58,56],[62,63,61],[59,60,58]];
+        for(let row=0;doorLeft+row*plankWidth<tileSouth;row++){
+            const y=doorLeft+row*plankWidth;
+            const firstX=tileWest-(row%3)*plankLength/3;
+            for(let column=0;firstX+column*plankLength<tileEdge;column++){
+                const x=firstX+column*plankLength;
+                const left=x+halfJoint, right=x+plankLength-halfJoint;
+                const bottom=y+halfJoint, top=y+plankWidth-halfJoint;
+                const points=clipFootprint([[left,bottom],[right,bottom],[right,top],[left,top]],entryOutline);
                 if(points.length>=3){
-                    const colorIndex=((column*3+row)%tileColors.length+tileColors.length)%tileColors.length;
-                    data.polygons.entry.push([points,sample[1],sample[2],tileColors[colorIndex],sample[4],55]);
+                    const finish=plankColors[(row+2*column)%plankColors.length];
+                    data.polygons.entry.push([points,sample[1],sample[2],finish,sample[4],55]);
                 }
             }
         }
@@ -3724,7 +3706,7 @@ const roomBounds={
     客廳:[data.designDimensions.measuredEntry.livingWallEnd+.08,7.94,.06,4.74],廚房:[14.03,17.97,.033,4.77],
     二樓書房:upstairs.studyBounds
 };
-const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"連續木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側格柵鞋櫃",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"深炭灰六角磚玄關"};
+const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"連續木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側格柵鞋櫃",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"玄關黑色長板地板"};
 names.firstFacadeWindows="一樓外牆窗戶";
 const existingWallSource={beforeNorth:"north",beforeSouth:"south",beforeFacadeWindows:"firstFacadeWindows"};
 for(const [key,source] of Object.entries(existingWallSource))names[key]=names[source];
@@ -5403,6 +5385,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=0f26b039d6a6df7b" defer></script>
+    <script src="./check-version.js?v=c20cafbbd423d0d1" defer></script>
 </body>
 </html>

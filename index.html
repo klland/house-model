@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="7eefac30679da219">
+    <meta name="model-revision" content="0f26b039d6a6df7b">
 </head>
 <body>
 <header class="shell-header">
@@ -3416,10 +3416,11 @@ function buildSecondFloor(data){
         }
         data.polygons.entry=[
             [tileFootprint(0),border[1],border[2],[65,65,62],border[4],border[5]],
-            [tileOutline,grout[1],grout[2],[112,110,104],grout[4],grout[5]]
+            [tileOutline,grout[1],grout[2],[142,139,131],grout[4],grout[5]]
         ];
         const tileColors=[[63,64,62],[60,61,59],[58,59,57],[62,63,61]];
-        const hexRadius=.1615, hexPitchRadius=.1635;
+        // Leave enough space for the grout to remain visible in the mobile preview.
+        const hexRadius=.1575, hexPitchRadius=.1635;
         const hexHalfHeight=hexRadius/2, hexHalfWidth=Math.sqrt(3)*hexHalfHeight;
         const columnPitch=Math.sqrt(3)*hexPitchRadius, rowPitch=1.5*hexPitchRadius;
         const offsets=[
@@ -5402,6 +5403,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=7eefac30679da219" defer></script>
+    <script src="./check-version.js?v=0f26b039d6a6df7b" defer></script>
 </body>
 </html>

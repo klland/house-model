@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="c20cafbbd423d0d1">
+    <meta name="model-revision" content="21debe93aca56554">
 </head>
 <body>
 <header class="shell-header">
@@ -3264,7 +3264,7 @@ function buildSecondFloor(data){
         const topLip=data.layers.northCab.find(b=>Math.abs(b[2]-northOpeningTop)<1e-8&&b[9]===2);
         const counter=data.layers.northCab.find(b=>b[5]===openingBottom&&b[4]===cabSouth);
         const openingBack=data.layers.northCab.find(b=>b[2]<openingBottom&&b[5]>northOpeningTop&&b[9]===2);
-        const nicheFinish=[222,216,205,0];
+        const nicheFinish=[193,176,163,57], cabinetInterior=[222,216,205,0];
         for(const part of data.layers.northCab){
             const isNicheTrim=part[9]===2&&part[2]>=counter[2]&&part[5]<=topLip[5];
             if(part===openingBack||isNicheTrim)part.splice(6,4,...nicheFinish);
@@ -3274,7 +3274,7 @@ function buildSecondFloor(data){
         for(const [bottom,top] of [[cabBottom,counter[2]],[topLip[5],cabTop]]){
             box(northOpenCabinet,cabWest+board,sidePanelInside-board,bottom,cabEast,sidePanelInside,top,shell);
             const backFace=bottom===cabBottom?lowerBackFace:cabWest+board;
-            box(northOpenCabinet,backFace-board,sidePanelInside,bottom,backFace,doorFace-board,top,nicheFinish);
+            box(northOpenCabinet,backFace-board,sidePanelInside,bottom,backFace,doorFace-board,top,cabinetInterior);
             box(northOpenCabinet,endDoor,doorFace-board,bottom,cabEast,doorFace,top,shell);
         }
         // Continue the same niche finish through the corner.
@@ -3285,10 +3285,10 @@ function buildSecondFloor(data){
         const upperPitch=(upperDoorTop-upperDoorBottom)/3;
         const upperDoorBack=cabEast-board, reveal=.002;
         for(const z of [cabBottom,(cabBottom+counter[2])/2]){
-            box(northOpenCabinet,lowerBackFace,sidePanelInside,z,cabEast,doorFace-board,z+board,nicheFinish);
+            box(northOpenCabinet,lowerBackFace,sidePanelInside,z,cabEast,doorFace-board,z+board,cabinetInterior);
         }
         for(const z of [upperDoorBottom+upperPitch,upperDoorBottom+2*upperPitch]){
-            box(northOpenCabinet,cabWest,sidePanelInside,z,upperDoorBack,doorFace-board,z+board,nicheFinish);
+            box(northOpenCabinet,cabWest,sidePanelInside,z,upperDoorBack,doorFace-board,z+board,cabinetInterior);
         }
         box(northOpenCabinet,cabWest,sidePanelInside,upperDoorTop,cabEast,doorFace-board,cabTop,shell);
         box(northOpenCabinet,upperDoorBack,sidePanelInside+reveal,upperDoorBottom+reveal,
@@ -4210,6 +4210,12 @@ void main(){
     vec3 reflection=reflect(-normalize(eyePosition-p),normalize(n));
     color*=.65+.48*smoothstep(-.30,.40,reflection.z);
     color+=vec3(.22)*pow(max(dot(reflection,normalize(vec3(-.5,-.4,.72))),0.),14.);
+  }
+  if(pat==57.){
+    vec2 plane=abs(n.z)>.7?p.xy:(abs(n.x)>.7?p.yz:p.xz);
+    vec2 grain=plane*360.;
+    float detail=1.-smoothstep(.35,1.45,max(fwidth(grain.x),fwidth(grain.y)));
+    color*=.985+.10*detail*(noise(floor(grain))-.5)+.045*(weather(plane*54.)-.5);
   }
   if(pat==56.){
     vec2 wood=abs(n.x)>.7?p.yz:(abs(n.z)>.7?p.xy:p.xz);
@@ -5385,6 +5391,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=c20cafbbd423d0d1" defer></script>
+    <script src="./check-version.js?v=21debe93aca56554" defer></script>
 </body>
 </html>

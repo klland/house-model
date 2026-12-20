@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="ba5ea6b9e484f9bf">
+    <meta name="model-revision" content="ac2ce9d4558adaa3">
 </head>
 <body>
 <header class="shell-header">
@@ -248,7 +248,8 @@ canvas.moving{cursor:move}
                 <select id="floor-finish" aria-label="木地板款式">
                     <option value="original">原本木地板</option>
                     <option value="407">407 北歐秋楓</option>
-                    <option value="405" selected>405 北歐白橡</option>
+                    <option value="405">405 北歐白橡</option>
+                    <option value="6004-15" selected>客廳 6004-15 淺灰木色</option>
                     <option value="warm-wood">暖淺木色（新樣板）</option>
                 </select>
             </label>
@@ -3408,10 +3409,10 @@ function buildSecondFloor(data){
             },points);
         }
         data.polygons.entry=[
-            [tileFootprint(0),border[1],border[2],[200,192,177],border[4],border[5]],
-            [tileOutline,grout[1],grout[2],[215,209,196],grout[4],grout[5]]
+            [tileFootprint(0),border[1],border[2],[65,65,62],border[4],border[5]],
+            [tileOutline,grout[1],grout[2],[72,72,69],grout[4],grout[5]]
         ];
-        const tileColors=[[232,226,213],[228,222,209],[223,217,204],[230,224,211]];
+        const tileColors=[[63,64,62],[60,61,59],[58,59,57],[62,63,61]];
         const hexRadius=.1615, hexPitchRadius=.1635;
         const hexHalfHeight=hexRadius/2, hexHalfWidth=Math.sqrt(3)*hexHalfHeight;
         const columnPitch=Math.sqrt(3)*hexPitchRadius, rowPitch=1.5*hexPitchRadius;
@@ -3433,7 +3434,7 @@ function buildSecondFloor(data){
                 const points=clipFootprint(hexagon,tileOutline);
                 if(points.length>=3){
                     const colorIndex=((column*3+row)%tileColors.length+tileColors.length)%tileColors.length;
-                    data.polygons.entry.push([points,sample[1],sample[2],tileColors[colorIndex],sample[4],sample[5]]);
+                    data.polygons.entry.push([points,sample[1],sample[2],tileColors[colorIndex],sample[4],55]);
                 }
             }
         }
@@ -3658,19 +3659,35 @@ data.exteriorLayers.southFacadeTrimActual="南側外牆原有收邊";
 data.exteriorVariants.design.push("southFacadeTrim");
 data.exteriorVariants.actual.push("southFacadeTrimActual");
 
+// Split the continuous plank layer at the living-room threshold for its own finish.
+const livingFloorStart=data.designDimensions.measuredEntry.livingWallEnd;
+const livingFloor=[];
+data.layers.floor=data.layers.floor.flatMap(box=>{
+    if(box[3]<=livingFloorStart)return [box];
+    const living=[...box];
+    living[0]=Math.max(living[0],livingFloorStart);
+    livingFloor.push(living);
+    if(box[0]>=livingFloorStart)return [];
+    const outer=[...box];
+    outer[3]=livingFloorStart;
+    return [outer];
+});
+data.layers.livingFloor=livingFloor;
+
 const $=(id)=>document.getElementById(id);
 $("inner-label").querySelector("span").textContent="4.80 × "+data.designDimensions.livingRoomDepth.toFixed(2)+" m";
 const canvas=$("scene"), stage=$("stage"), section=$("section"), objectMenu=$("object");
 const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
-const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3]]);
-const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555]];
-const firstFloorWood=new Set(["floor","rearWood"]);
+const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3],["6004-15",4]]);
+const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.738,.728,.679]];
+const firstFloorWood=new Set(["floor","livingFloor","rearWood"]);
 const whiteOakExtension=new Set(["roomReserve",rearBalcony.storeys[0].floors]);
 function floorFinishFor(key){
     if(exteriorMenu.value==="actual")return 0;
-    const finish=floorFinishes.get(floorMenu.value);
+    const selected=floorFinishes.get(floorMenu.value);
+    const finish=selected===4&&key!=="livingFloor"?2:selected;
     return firstFloorWood.has(key)||(finish===2&&whiteOakExtension.has(key))?finish:0;
 }
 const requestedFloor=new URLSearchParams(location.search).get("floor");
@@ -3714,7 +3731,7 @@ const roomBounds={
     客廳:[data.designDimensions.measuredEntry.livingWallEnd+.08,7.94,.06,4.74],廚房:[14.03,17.97,.033,4.77],
     二樓書房:upstairs.studyBounds
 };
-const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"連續木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側格柵鞋櫃",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"淺米白六角磚玄關"};
+const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"外廳木地板",livingFloor:"客廳木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側格柵鞋櫃",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"深炭灰六角磚玄關"};
 names.firstFacadeWindows="一樓外牆窗戶";
 const existingWallSource={beforeNorth:"north",beforeSouth:"south",beforeFacadeWindows:"firstFacadeWindows"};
 for(const [key,source] of Object.entries(existingWallSource))names[key]=names[source];
@@ -4023,6 +4040,7 @@ void main(){
     bool maple=floorFinish==1;
     bool warmWood=floorFinish==3;
     vec3 base=warmWood?${vectorLiteral(floorSampleColors[3])}:maple?${vectorLiteral(floorSampleColors[1])}:${vectorLiteral(floorSampleColors[2])};
+    if(floorFinish==4)base=${vectorLiteral(floorSampleColors[4])};
     float flow=weather(vec2(uv.x*3.+seed*19.,uv.y*2.));
     float grainY=uv.y+.11*(flow-.5);
     float coarse=weather(vec2(uv.x*2.+seed*13.,grainY*8.));
@@ -4195,6 +4213,13 @@ void main(){
       vec3 stone=seed>.44?vec3(.88,.86,.79):vec3(.24,.24,.21);
       color=mix(color,stone,detail*chip*.86);
     }
+  }
+  if(pat==55.&&n.z>.5){
+    vec2 stone=p.xy;
+    float mottling=.7*weather(stone*9.)+.3*weather(stone*43.);
+    float flecks=weather(stone*190.)-.5;
+    float detail=1.-smoothstep(.35,1.5,max(fwidth(stone.x),fwidth(stone.y))*190.);
+    color*=.91+.20*mottling+.13*flecks*detail;
   }
   if(pat==54.){
     vec2 uv=abs(n.z)>.8?p.xy:(abs(n.x)>.5?p.yz:p.xz);
@@ -4617,7 +4642,7 @@ function pick(e){
     let best=Infinity, hit=null;
     for(const g of groups){
         const style=styleFor(g,frame.eye);
-        if(style==="hidden"||["floor","beforeFloor","yard","entry"].includes(g.key))continue;
+        if(style==="hidden"||["floor","livingFloor","beforeFloor","yard","entry"].includes(g.key))continue;
         const [x,y,c,s]=pose(g);
         const a=[(o[0]-x)*c+(o[1]-y)*s+g.anchor[0],-(o[0]-x)*s+(o[1]-y)*c+g.anchor[1],o[2]];
         const b=[d[0]*c+d[1]*s,-d[0]*s+d[1]*c,d[2]];
@@ -5377,6 +5402,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=ba5ea6b9e484f9bf" defer></script>
+    <script src="./check-version.js?v=ac2ce9d4558adaa3" defer></script>
 </body>
 </html>

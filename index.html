@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="ac2ce9d4558adaa3">
+    <meta name="model-revision" content="6a4e85ee3d792f7d">
 </head>
 <body>
 <header class="shell-header">
@@ -3354,22 +3354,28 @@ function buildSecondFloor(data){
             }
         }
 
-        const cabinetGray=[222,222,219], cabinetGrayBody=[212,212,208];
-        const warmGreige=[201,193,180];
-        for(const [key,face,body] of [
-            ["northCab",warmGreige,warmGreige],
-            [northOpenCabinet,warmGreige,warmGreige],
-            [shoeCabinet,cabinetGray,cabinetGrayBody]
-        ]){
+        const sampleWood=[154,129,114,56]; // KS082 grey-brown wood sample
+        const sampleSolid=[154,129,114,0];
+        const sampleJoint=[130,109,96,0];
+        const cabinetFinishes=new Map([
+            ["237,233,223,0",sampleWood],["227,222,210,0",sampleWood],
+            ["206,201,188,0",sampleWood],["163,153,136,0",sampleSolid],
+            ["182,155,124,2",sampleWood],["222,216,205,0",sampleSolid],
+            ["166,157,145,0",sampleJoint],
+            ["173,150,121,2",sampleWood],["181,155,123,2",sampleWood],
+            ["173,149,120,2",sampleWood],["195,164,130,53",[154,129,114,53]]
+        ]);
+        for(const key of ["northCab",northOpenCabinet,shoeCabinet]){
             for(const part of data.layers[key]){
-                const finish=part.slice(6,10).join(",");
-                if(finish==="237,233,223,0")part.splice(6,3,...face);
-                if(finish==="227,222,210,0"||(key==="northCab"&&finish==="163,153,136,0")){
-                    part.splice(6,3,...body);
-                }
+                const finish=cabinetFinishes.get(part.slice(6,10).join(","));
+                if(finish)part.splice(6,4,...finish);
             }
             for(const part of data.polygons[key]??[]){
-                if(part[5]===0&&part[3].join(",")==="237,233,223")part[3]=face;
+                const finish=cabinetFinishes.get([...part[3],part[5]].join(","));
+                if(finish){
+                    part[3]=finish.slice(0,3);
+                    part[5]=finish[3];
+                }
             }
         }
 
@@ -4234,6 +4240,13 @@ void main(){
     vec3 reflection=reflect(-normalize(eyePosition-p),normalize(n));
     color*=.65+.48*smoothstep(-.30,.40,reflection.z);
     color+=vec3(.22)*pow(max(dot(reflection,normalize(vec3(-.5,-.4,.72))),0.),14.);
+  }
+  if(pat==56.){
+    vec2 wood=abs(n.x)>.7?p.yz:(abs(n.z)>.7?p.xy:p.xz);
+    float drift=weather(wood*vec2(2.7,5.))-.5;
+    float bands=weather(vec2(wood.x*3.,wood.y*23.+drift*1.2));
+    float grain=weather(vec2(wood.x*13.,wood.y*165.+drift*4.));
+    color*=.96+.16*(bands-.5)+.12*(grain-.5);
   }
   if(pat==53.){
     float grain=p.y*1060.+sin(p.z*8.+sin(p.y*29.))*.97;
@@ -5402,6 +5415,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=ac2ce9d4558adaa3" defer></script>
+    <script src="./check-version.js?v=6a4e85ee3d792f7d" defer></script>
 </body>
 </html>

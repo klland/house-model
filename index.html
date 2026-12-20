@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="6a4e85ee3d792f7d">
+    <meta name="model-revision" content="6d5bfd18ded4439a">
 </head>
 <body>
 <header class="shell-header">
@@ -249,7 +249,7 @@ canvas.moving{cursor:move}
                     <option value="original">原本木地板</option>
                     <option value="407">407 北歐秋楓</option>
                     <option value="405">405 北歐白橡</option>
-                    <option value="6004-15" selected>客廳 6004-15 淺灰木色</option>
+                    <option value="6004-15" selected>6004-15 淺灰木紋</option>
                     <option value="warm-wood">暖淺木色（新樣板）</option>
                 </select>
             </label>
@@ -3665,21 +3665,6 @@ data.exteriorLayers.southFacadeTrimActual="南側外牆原有收邊";
 data.exteriorVariants.design.push("southFacadeTrim");
 data.exteriorVariants.actual.push("southFacadeTrimActual");
 
-// Split the continuous plank layer at the living-room threshold for its own finish.
-const livingFloorStart=data.designDimensions.measuredEntry.livingWallEnd;
-const livingFloor=[];
-data.layers.floor=data.layers.floor.flatMap(box=>{
-    if(box[3]<=livingFloorStart)return [box];
-    const living=[...box];
-    living[0]=Math.max(living[0],livingFloorStart);
-    livingFloor.push(living);
-    if(box[0]>=livingFloorStart)return [];
-    const outer=[...box];
-    outer[3]=livingFloorStart;
-    return [outer];
-});
-data.layers.livingFloor=livingFloor;
-
 const $=(id)=>document.getElementById(id);
 $("inner-label").querySelector("span").textContent="4.80 × "+data.designDimensions.livingRoomDepth.toFixed(2)+" m";
 const canvas=$("scene"), stage=$("stage"), section=$("section"), objectMenu=$("object");
@@ -3688,13 +3673,14 @@ const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
 const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3],["6004-15",4]]);
 const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.738,.728,.679]];
-const firstFloorWood=new Set(["floor","livingFloor","rearWood"]);
+const firstFloorWood=new Set(["floor","rearWood"]);
 const whiteOakExtension=new Set(["roomReserve",rearBalcony.storeys[0].floors]);
 function floorFinishFor(key){
     if(exteriorMenu.value==="actual")return 0;
-    const selected=floorFinishes.get(floorMenu.value);
-    const finish=selected===4&&key!=="livingFloor"?2:selected;
-    return firstFloorWood.has(key)||(finish===2&&whiteOakExtension.has(key))?finish:0;
+    const finish=floorFinishes.get(floorMenu.value);
+    if(firstFloorWood.has(key))return finish;
+    if(whiteOakExtension.has(key)&&(finish===2||finish===4))return finish;
+    return finish===4&&key==="upperBedroomFloor"?finish:0;
 }
 const requestedFloor=new URLSearchParams(location.search).get("floor");
 if(floorFinishes.has(requestedFloor))floorMenu.value=requestedFloor;
@@ -3737,7 +3723,7 @@ const roomBounds={
     客廳:[data.designDimensions.measuredEntry.livingWallEnd+.08,7.94,.06,4.74],廚房:[14.03,17.97,.033,4.77],
     二樓書房:upstairs.studyBounds
 };
-const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"外廳木地板",livingFloor:"客廳木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側格柵鞋櫃",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"深炭灰六角磚玄關"};
+const names={...data.exteriorLayers,...data.rearInterior,...interiorVariants.names,...upstairs.groups,...third.groups,floor:"連續木地板",entryBeams:"外廳梁",roof:"屋頂",hall:"後房通道",north:"北側牆與窗",south:"南側牆與窗",east:"東牆",west:"西面長窗與正門",divider:"外廳與客廳隔牆",northCab:"北側窗下置物櫃",southCab:"南側格柵鞋櫃",tv:"東牆電視櫃",ac:"冷氣",lamps:"外廳燈具",livingMainLight:"客廳圓形吸頂主燈",livingAccentLights:"客廳四盞防眩輔燈",livingTvLight:"電視背光燈帶",yard:"室外鋪面與植栽",entry:"深炭灰六角磚玄關"};
 names.firstFacadeWindows="一樓外牆窗戶";
 const existingWallSource={beforeNorth:"north",beforeSouth:"south",beforeFacadeWindows:"firstFacadeWindows"};
 for(const [key,source] of Object.entries(existingWallSource))names[key]=names[source];
@@ -4655,7 +4641,7 @@ function pick(e){
     let best=Infinity, hit=null;
     for(const g of groups){
         const style=styleFor(g,frame.eye);
-        if(style==="hidden"||["floor","livingFloor","beforeFloor","yard","entry"].includes(g.key))continue;
+        if(style==="hidden"||["floor","beforeFloor","yard","entry"].includes(g.key))continue;
         const [x,y,c,s]=pose(g);
         const a=[(o[0]-x)*c+(o[1]-y)*s+g.anchor[0],-(o[0]-x)*s+(o[1]-y)*c+g.anchor[1],o[2]];
         const b=[d[0]*c+d[1]*s,-d[0]*s+d[1]*c,d[2]];
@@ -5415,6 +5401,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=6a4e85ee3d792f7d" defer></script>
+    <script src="./check-version.js?v=6d5bfd18ded4439a" defer></script>
 </body>
 </html>

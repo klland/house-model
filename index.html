@@ -175,7 +175,7 @@ canvas.moving{cursor:move}
 .catalog-table :is(th,td):not(:first-child){width:16%;text-align:right;white-space:nowrap}
 .catalog-note{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.45}
 </style>
-    <meta name="model-revision" content="52dffc4a5825c927">
+    <meta name="model-revision" content="2518191c37e29266">
 </head>
 <body>
 <header class="shell-header">
@@ -3354,16 +3354,16 @@ function buildSecondFloor(data){
             }
         }
 
-        const sampleWood=[158,128,104,56]; // Recalibrated from the cabinet close-up
-        const sampleSolid=[158,128,104,0];
-        const sampleJoint=[134,108,88,0];
+        const sampleWood=[151,121,98,56]; // Recalibrated from the cabinet close-up
+        const sampleSolid=[151,121,98,59];
+        const sampleJoint=[155,124,102,0];
         const cabinetFinishes=new Map([
             ["237,233,223,0",sampleWood],["227,222,210,0",sampleWood],
             ["206,201,188,0",sampleWood],["163,153,136,0",sampleSolid],
             ["182,155,124,2",sampleWood],["222,216,205,0",sampleSolid],
             ["166,157,145,0",sampleJoint],
             ["173,150,121,2",sampleWood],["181,155,123,2",sampleWood],
-            ["173,149,120,2",sampleWood],["195,164,130,53",[158,128,104,53]]
+            ["173,149,120,2",sampleWood],["195,164,130,53",[151,121,98,58]]
         ]);
         for(const key of ["northCab",northOpenCabinet,shoeCabinet]){
             for(const part of data.layers[key]){
@@ -3655,7 +3655,7 @@ const lightMenu=$("living-light-mode"), outerLightMenu=$("outer-light-mode");
 const exteriorMenu=$("exterior-version");
 const detailMenu=$("detail-view"), floorMenu=$("floor-finish");
 const floorFinishes=new Map([["original",0],["407",1],["405",2],["warm-wood",3],["6004-15",4]]);
-const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.894,.796,.702],[.738,.728,.679]];
+const floorSampleColors=[null,[.665,.614,.533],[.830,.797,.714],[.755,.674,.555],[.914,.816,.718],[.738,.728,.679]];
 const firstFloorWood=new Set(["floor","rearWood"]);
 const whiteOakExtension=new Set(["roomReserve",rearBalcony.storeys[0].floors]);
 function floorFinishFor(key){
@@ -4230,7 +4230,7 @@ void main(){
     float pores=weather(wood*vec2(36.,100.));
     color*=.96+.13*(bands-.5)+.14*(grain-.5)+.08*(pores-.5);
   }
-  if(pat==53.){
+  if(pat==53.||pat==58.){
     float grain=p.y*1060.+sin(p.z*8.+sin(p.y*29.))*.97;
     color*=.96+.085*sin(grain)*sin(p.y*45.+p.z*.9)+.08*(weather(vec2(p.y*80.,p.z*2.5))-.5);
   }
@@ -4246,6 +4246,8 @@ void main(){
   if(pat==10.) color=mix(color,vec3(.90,.95,.91),.29);
   if(selected) color=mix(color,vec3(.45,.67,.50),.34);
   float opacity=pat==49.?.43:pat==10.?.65:pat==5.?.32:1.;
+  // Calibrate cabinet swatches under daylight while retaining directional and lamp shading.
+  if(pat==56.||pat==58.||pat==59.)l=mix(1.079,l,.14);
   vec3 shaded=color*l;
   if(roomLight.w<.999&&p.x>${data.designDimensions.measuredEntry.livingWallEnd.toFixed(3)}&&p.x<8.001&&p.y>=0.&&p.y<=4.8&&p.z>=-.001&&p.z<=3.6001){
     float warmLight=roomLight.x*.91*ceilingLight(mainLamp)+roomLight.z*.78*screenHalo();
@@ -5397,6 +5399,6 @@ if(document.body.dataset.startView==="walk")enterWalk();
 else if(floorFinishes.get(requestedFloor))floorMenu.onchange();
 else setView("exterior");
 </script>
-    <script src="./check-version.js?v=52dffc4a5825c927" defer></script>
+    <script src="./check-version.js?v=2518191c37e29266" defer></script>
 </body>
 </html>
